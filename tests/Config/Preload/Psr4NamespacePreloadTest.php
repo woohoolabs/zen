@@ -24,10 +24,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\Subdir\ClassH;
 
 class Psr4NamespacePreloadTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getClassNamesNonRecursivelyWhenOnlyInstantiable(): void
+    public function testGetClassNamesNonRecursivelyWhenOnlyInstantiable(): void
     {
         $preload = Psr4NamespacePreload::create($this->getSourceNamespace(), false, true);
 
@@ -47,10 +44,7 @@ class Psr4NamespacePreloadTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getClassNamesRecursivelyWhenOnlyInstantiable(): void
+    public function testGetClassNamesRecursivelyWhenOnlyInstantiable(): void
     {
         $preload = Psr4NamespacePreload::create($this->getSourceNamespace(), true, true);
 
@@ -71,10 +65,7 @@ class Psr4NamespacePreloadTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getClassNamesRecursivelyWhenAll(): void
+    public function testGetClassNamesRecursivelyWhenAll(): void
     {
         $preload = Psr4NamespacePreload::create($this->getSourceNamespace(), true, false);
 

@@ -10,10 +10,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\EntryPoint\EntryPointA;
 
 class FileBasedDefinitionConfigTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function disabledGlobally(): void
+    public function testDisabledGlobally(): void
     {
         $fileBasedDefinitionConfig = FileBasedDefinitionConfig::disabledGlobally();
 
@@ -22,10 +19,7 @@ class FileBasedDefinitionConfigTest extends TestCase
         $this->assertFalse($isGlobalFileBasedDefinitionEnabled);
     }
 
-    /**
-     * @test
-     */
-    public function enabledGlobally(): void
+    public function testEnabledGlobally(): void
     {
         $fileBasedDefinitionConfig = FileBasedDefinitionConfig::enabledGlobally("");
 
@@ -34,10 +28,7 @@ class FileBasedDefinitionConfigTest extends TestCase
         $this->assertTrue($isGlobalFileBasedDefinitionEnabled);
     }
 
-    /**
-     * @test
-     */
-    public function create(): void
+    public function testCreate(): void
     {
         $fileBasedDefinitionConfig = FileBasedDefinitionConfig::create(true, "/Definitions/");
 
@@ -48,10 +39,7 @@ class FileBasedDefinitionConfigTest extends TestCase
         $this->assertEquals("Definitions", $definitionDirectory);
     }
 
-    /**
-     * @test
-     */
-    public function setRelativeDefinitionDirectory(): void
+    public function testSetRelativeDefinitionDirectory(): void
     {
         $fileBasedDefinitionConfig = new FileBasedDefinitionConfig(true);
 
@@ -60,22 +48,16 @@ class FileBasedDefinitionConfigTest extends TestCase
         $this->assertEquals("Definitions", $fileBasedDefinitionConfig->getRelativeDefinitionDirectory());
     }
 
-    /**
-     * @test
-     */
-    public function getExcludedClassesIsEmptyByDefault(): void
+    public function testGetExcludedClassesIsEmptyByDefault(): void
     {
         $fileBasedDefinitionConfig = new FileBasedDefinitionConfig(true);
 
         $excludedClasses = $fileBasedDefinitionConfig->getExcludedDefinitions();
 
-        $this->assertEmpty($excludedClasses);
+        $this->assertSame([], $excludedClasses);
     }
 
-    /**
-     * @test
-     */
-    public function setExcludedClasses(): void
+    public function testSetExcludedClasses(): void
     {
         $fileBasedDefinitionConfig = new FileBasedDefinitionConfig(true);
 

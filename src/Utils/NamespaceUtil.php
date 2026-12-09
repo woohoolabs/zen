@@ -26,6 +26,7 @@ class NamespaceUtil
         /** @var array<string, array<string, string>>|null $psr4Prefixes */
         static $psr4Prefixes = null;
         if ($psr4Prefixes === null) {
+            /** @var array<string, array<string, string>> $psr4Prefixes */
             $psr4Prefixes = require self::getPsr4AutoloaderPath();
         }
 
@@ -68,11 +69,6 @@ class NamespaceUtil
 
     private static function getPsr4AutoloaderPath(): string
     {
-        static $autoloaderPath = null;
-        if ($autoloaderPath !== null) {
-            return (string) $autoloaderPath;
-        }
-
         $paths = [
             __DIR__ . "/../../../../composer/autoload_psr4.php",
             __DIR__ . "/../../vendor/composer/autoload_psr4.php",
@@ -81,7 +77,7 @@ class NamespaceUtil
 
         foreach ($paths as $file) {
             if (file_exists($file)) {
-                return $autoloaderPath = $file;
+                return $file;
             }
         }
 

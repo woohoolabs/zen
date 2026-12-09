@@ -70,7 +70,7 @@ $ composer require woohoolabs/zen
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/zen --prefer-source`
 or clone the repository if you need them.
 
-Zen 3 requires PHP 8.0 at least, but you may use 2.8.0 for PHP 7.4 and Zen 2.7.2 for PHP 7.1+.
+Zen 3.2 requires PHP 8.1 or later. For PHP 8.0, use Zen 3.1. For PHP 7.4, use Zen 2.8.0, and for PHP 7.1, use Zen 2.7.2.
 
 ## Basic Usage
 
@@ -606,10 +606,11 @@ Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recen
 
 ## Testing
 
-Woohoo Labs. Zen has a PHPUnit test suite. To run the tests, run the following command from the project folder:
+Run `composer install` to install the locked dependencies. On PHP 8.1–8.3, run `composer update` instead
+so Composer can select a compatible version of PHPUnit. Then run the test suite from the project folder.
 
 ``` bash
-$ phpunit
+$ composer test
 ```
 
 Additionally, you may run `docker-compose up` or `make test` in order to execute the tests.

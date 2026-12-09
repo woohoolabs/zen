@@ -34,22 +34,16 @@ use function dirname;
 
 class PreloadDependencyResolverTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function resolvePreloadsWhenEmpty(): void
+    public function testResolvePreloadsWhenEmpty(): void
     {
         $dependencyResolver = $this->createDependencyResolver([]);
 
         $preloads = $dependencyResolver->resolvePreloads();
 
-        $this->assertEmpty($preloads);
+        $this->assertSame([], $preloads);
     }
 
-    /**
-     * @test
-     */
-    public function resolvePreloadsWhenOnlyConstructor(): void
+    public function testResolvePreloadsWhenOnlyConstructor(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             [
@@ -70,10 +64,7 @@ class PreloadDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolvePreloadsWhenOnlyAnnotation(): void
+    public function testResolvePreloadsWhenOnlyAnnotation(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             [
@@ -95,10 +86,7 @@ class PreloadDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolvePreloadsWhenMixed(): void
+    public function testResolvePreloadsWhenMixed(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             [
@@ -123,10 +111,7 @@ class PreloadDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolvePreloadsWhenUnionType(): void
+    public function testResolvePreloadsWhenUnionType(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             [

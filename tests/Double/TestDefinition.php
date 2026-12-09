@@ -45,6 +45,14 @@ class TestDefinition extends AbstractDefinition
     }
 
     /**
+     * @param array<string, string> $relatedClasses
+     */
+    public function collectParentClasses(string $id, array &$relatedClasses): void
+    {
+        parent::collectParentClasses($id, $relatedClasses);
+    }
+
+    /**
      * @param DefinitionInstantiation $instantiation
      * @param string $parentId
      */

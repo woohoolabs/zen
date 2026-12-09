@@ -25,10 +25,7 @@ use function str_replace;
 
 class ClassDefinitionTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function singleton(): void
+    public function testSingleton(): void
     {
         $definition = ClassDefinition::singleton("");
 
@@ -37,10 +34,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertTrue($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function prototype(): void
+    public function testPrototype(): void
     {
         $definition = ClassDefinition::prototype("");
 
@@ -49,10 +43,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertFalse($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function getClassName(): void
+    public function testGetClassName(): void
     {
         $definition = new ClassDefinition("A\\B");
 
@@ -61,10 +52,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertEquals("A\\B", $className);
     }
 
-    /**
-     * @test
-     */
-    public function needsDependencyResolutionByDefault(): void
+    public function testNeedsDependencyResolutionByDefault(): void
     {
         $definition = new ClassDefinition("");
 
@@ -73,10 +61,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertTrue($needsDependencyResolution);
     }
 
-    /**
-     * @test
-     */
-    public function resolveDependencies(): void
+    public function testResolveDependencies(): void
     {
         $definition = new ClassDefinition("");
 
@@ -85,10 +70,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertFalse($definition->needsDependencyResolution());
     }
 
-    /**
-     * @test
-     */
-    public function isConstructorParameterOverriddenWhenTrue(): void
+    public function testIsConstructorParameterOverriddenWhenTrue(): void
     {
         $definition = ClassDefinition::singleton(
             "A\\B",
@@ -105,10 +87,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertTrue($isConstructorParameterOverridden);
     }
 
-    /**
-     * @test
-     */
-    public function isConstructorParameterOverriddenWhenFalse(): void
+    public function testIsConstructorParameterOverriddenWhenFalse(): void
     {
         $definition = ClassDefinition::singleton(
             "A\\B",
@@ -125,10 +104,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertFalse($isConstructorParameterOverridden);
     }
 
-    /**
-     * @test
-     */
-    public function getOverriddenConstructorParameters(): void
+    public function testGetOverriddenConstructorParameters(): void
     {
         $definition = ClassDefinition::singleton(
             "A\\B",
@@ -148,22 +124,16 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getClassDependenciesWhenEmpty(): void
+    public function testGetClassDependenciesWhenEmpty(): void
     {
         $definition = ClassDefinition::singleton("X\\A");
 
         $dependencies = $definition->getClassDependencies();
 
-        $this->assertEmpty($dependencies);
+        $this->assertSame([], $dependencies);
     }
 
-    /**
-     * @test
-     */
-    public function getClassDependencies(): void
+    public function testGetClassDependencies(): void
     {
         $definition = ClassDefinition::singleton("X\\A")
             ->addConstructorArgumentFromClass("X\\B")
@@ -180,10 +150,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenSingleton(): void
+    public function testInstantiateWhenSingleton(): void
     {
         $definition = ClassDefinition::singleton(ConstructorD::class, true);
         $instantiation = $this->createDefinitionInstantiation([ConstructorD::class => $definition]);
@@ -195,10 +162,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertSame($object1, $object2);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenPrototype(): void
+    public function testInstantiateWhenPrototype(): void
     {
         $definition = ClassDefinition::prototype(ConstructorD::class, true);
         $instantiation = $this->createDefinitionInstantiation([ConstructorD::class => $definition]);
@@ -210,10 +174,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertNotSame($object1, $object2);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWithConstructorArguments(): void
+    public function testInstantiateWithConstructorArguments(): void
     {
         $definition = ClassDefinition::singleton(ConstructorA::class, true)
             ->addConstructorArgumentFromClass(ConstructorB::class)
@@ -232,10 +193,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertInstanceOf(ConstructorA::class, $object);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWithProperties(): void
+    public function testInstantiateWithProperties(): void
     {
         $definition = ClassDefinition::singleton(AttributeB::class, true, false, [], ["value" => "abc"])
             ->addPropertyFromClass("d", AttributeD::class)
@@ -252,10 +210,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertInstanceOf(AttributeB::class, $object);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenUnoptimizedSingletonClass(): void
+    public function testCompileWhenUnoptimizedSingletonClass(): void
     {
         $definition = ClassDefinition::singleton("X\\A", false, false, [], [], 2);
 
@@ -274,10 +229,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ClassDefinitionUnoptimizedSingleton.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenUnoptimizedSingletonEntryPoint(): void
+    public function testCompileWhenUnoptimizedSingletonEntryPoint(): void
     {
         $definition = ClassDefinition::singleton("X\\A", true, false, [], [], 0);
 
@@ -296,10 +248,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ClassDefinitionUnoptimizedSingleton.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenOptimizedSingletonClass(): void
+    public function testCompileWhenOptimizedSingletonClass(): void
     {
         $definition = ClassDefinition::singleton("X\\A", false, false, [], [], 1);
 
@@ -318,10 +267,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ClassDefinitionOptimizedSingleton.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenPrototypeWithOptionalConstructorDependencies(): void
+    public function testCompileWhenPrototypeWithOptionalConstructorDependencies(): void
     {
         $definition = ClassDefinition::prototype("X\\A");
 
@@ -343,10 +289,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWithRequiredEntryPointConstructorDependencies(): void
+    public function testCompileWithRequiredEntryPointConstructorDependencies(): void
     {
         $definition = ClassDefinition::prototype("X\\A")
             ->addConstructorArgumentFromClass("X\\B")
@@ -372,10 +315,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenPrototypeWithRequiredInlinedConstructorDependencies(): void
+    public function testCompileWhenPrototypeWithRequiredInlinedConstructorDependencies(): void
     {
         $definition = ClassDefinition::singleton("X\\A")
             ->addConstructorArgumentFromClass("X\\B")
@@ -401,10 +341,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenContextDependentConstructorInjection(): void
+    public function testCompileWhenContextDependentConstructorInjection(): void
     {
         $definition = ClassDefinition::singleton("X\\A", true)
             ->addConstructorArgumentFromClass("X\\B")
@@ -438,10 +375,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWithOptionalConstructorDependencies(): void
+    public function testCompileWithOptionalConstructorDependencies(): void
     {
         $definition = ClassDefinition::prototype("X\\A")
             ->addConstructorArgumentFromValue("")
@@ -470,10 +404,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWithOverriddenConstructorDependencies(): void
+    public function testCompileWithOverriddenConstructorDependencies(): void
     {
         $definition = ClassDefinition::prototype(
             "X\\A",
@@ -509,10 +440,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWithPropertyDependencies(): void
+    public function testCompileWithPropertyDependencies(): void
     {
         $definition = ClassDefinition::prototype("X\\A")
             ->addPropertyFromClass("b", "X\\B")
@@ -538,10 +466,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWithOverriddenPropertyDependencies(): void
+    public function testCompileWithOverriddenPropertyDependencies(): void
     {
         $definition = ClassDefinition::prototype(
             "X\\A",
@@ -576,10 +501,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenContextDependentPropertyInjection(): void
+    public function testCompileWhenContextDependentPropertyInjection(): void
     {
         $definition = ClassDefinition::singleton("X\\A", true)
             ->addPropertyFromClass("b", "X\\B")
@@ -613,10 +535,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenMultipleReferenceForOptimizableClass(): void
+    public function testCompileWhenMultipleReferenceForOptimizableClass(): void
     {
         $definition = ClassDefinition::singleton("X\\A")
             ->addConstructorArgumentFromClass("X\\B")
@@ -641,10 +560,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenIndented(): void
+    public function testCompileWhenIndented(): void
     {
         $definition = ClassDefinition::prototype("X\\A")
             ->addConstructorArgumentFromClass("X\\B")
@@ -675,10 +591,7 @@ class ClassDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenBothFileBased(): void
+    public function testCompileWhenBothFileBased(): void
     {
         $definition = ClassDefinition::singleton("X\\A", true, true)
             ->addConstructorArgumentFromClass("X\\B");
@@ -699,10 +612,7 @@ class ClassDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ClassDefinitionWhenBothFileBased.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenOnlyChildFileBased(): void
+    public function testCompileWhenOnlyChildFileBased(): void
     {
         $definition = ClassDefinition::singleton("X\\A", true, false)
             ->addConstructorArgumentFromClass("X\\B");

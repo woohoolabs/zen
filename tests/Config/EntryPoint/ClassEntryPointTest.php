@@ -10,10 +10,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\EntryPoint\EntryPointA;
 
 class ClassEntryPointTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getClassNames(): void
+    public function testGetClassNames(): void
     {
         $entryPoint = ClassEntryPoint::create(EntryPointA::class);
 

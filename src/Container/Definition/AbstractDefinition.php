@@ -188,7 +188,7 @@ abstract class AbstractDefinition implements DefinitionInterface
             return;
         }
 
-        while ($parent = $class->getParentClass()) {
+        while (($parent = $class->getParentClass()) !== false) {
             $name = $parent->getName();
 
             $relatedClasses[$name] = $name;

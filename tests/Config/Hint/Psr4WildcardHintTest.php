@@ -24,10 +24,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\InterfaceG;
 
 class Psr4WildcardHintTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getDefinitionHintsWithPrefixPattern(): void
+    public function testGetDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = new Psr4WildcardHint(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\*Interface",
@@ -45,10 +42,7 @@ class Psr4WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getPrototypeDefinitionHintsWithPrefixPattern(): void
+    public function testGetPrototypeDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = Psr4WildcardHint::prototype(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\*Interface",
@@ -66,10 +60,7 @@ class Psr4WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getSingletonDefinitionHintsWithPrefixPattern(): void
+    public function testGetSingletonDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = Psr4WildcardHint::singleton(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\*Interface",
@@ -87,10 +78,7 @@ class Psr4WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function geNonExistentDefinitionHintsWithPrefixPattern(): void
+    public function testGeNonExistentDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = new Psr4WildcardHint(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\*Interface",
@@ -99,13 +87,10 @@ class Psr4WildcardHintTest extends TestCase
 
         $definitionHints = $wildcardHint->getDefinitionHints();
 
-        $this->assertEmpty($definitionHints);
+        $this->assertSame([], $definitionHints);
     }
 
-    /**
-     * @test
-     */
-    public function getDefinitionHintsWithPostfixPattern(): void
+    public function testGetDefinitionHintsWithPostfixPattern(): void
     {
         $wildcardHint = new Psr4WildcardHint(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\Interface*",
@@ -123,10 +108,7 @@ class Psr4WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getDefinitionHintsWithInfixPattern(): void
+    public function testGetDefinitionHintsWithInfixPattern(): void
     {
         $wildcardHint = new Psr4WildcardHint(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\Interface*",
@@ -144,10 +126,7 @@ class Psr4WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function geNonExistentDefinitionHintsWithOnlyPattern(): void
+    public function testGeNonExistentDefinitionHintsWithOnlyPattern(): void
     {
         $wildcardHint = new Psr4WildcardHint(
             "WoohooLabs\\Zen\Tests\\Fixture\\DependencyGraph\\Wildcard\\Interface*",
