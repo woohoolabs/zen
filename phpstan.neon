@@ -1,8 +1,20 @@
 parameters:
     bootstrapFiles:
         - vendor/autoload.php
+    checkMissingCallableSignature: true
+    checkUninitializedProperties: true
+    checkTooWideParameterOutInProtectedAndPublicMethods: true
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    checkTooWideThrowTypesInProtectedAndPublicMethods: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    reportAnyTypeWideningInVarTag: true
+    reportIgnoresWithoutComments: true
+    reportAlwaysTrueInLastCondition: true
+    rememberPossiblyImpureFunctionValues: false
+    exceptions:
+        check:
+            throwTypeCovariance: true
     ignoreErrors:
-        - identifier: missingType.generics
         - '#^Variable property access on .*$#'
         - '#^Parameter .* of class ReflectionClass constructor expects class-string\<T of object\>\|T of object, string given\.$#'
         -

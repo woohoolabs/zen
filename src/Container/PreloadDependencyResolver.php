@@ -23,7 +23,7 @@ final class PreloadDependencyResolver
     /** @var PreloadInterface[] */
     private readonly array $preloads;
     /** @var string[] */
-    private array $classes;
+    private array $classes = [];
 
     public function __construct(AbstractCompilerConfig $compilerConfig)
     {
@@ -74,6 +74,9 @@ final class PreloadDependencyResolver
         }
     }
 
+    /**
+     * @param ReflectionClass<object> $reflectionClass
+     */
     private function resolveParents(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getInterfaceNames() as $interface) {
@@ -88,6 +91,9 @@ final class PreloadDependencyResolver
         $this->resolve($parent->getName());
     }
 
+    /**
+     * @param ReflectionClass<object> $reflectionClass
+     */
     private function resolveTraits(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getTraitNames() as $trait) {
@@ -95,6 +101,9 @@ final class PreloadDependencyResolver
         }
     }
 
+    /**
+     * @param ReflectionClass<object> $reflectionClass
+     */
     private function resolveConstructorArguments(ReflectionClass $reflectionClass): void
     {
         $constructor = $reflectionClass->getConstructor();
@@ -112,6 +121,9 @@ final class PreloadDependencyResolver
         }
     }
 
+    /**
+     * @param ReflectionClass<object> $reflectionClass
+     */
     private function resolveProperties(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getProperties() as $property) {
@@ -128,6 +140,9 @@ final class PreloadDependencyResolver
         }
     }
 
+    /**
+     * @param ReflectionClass<object> $reflectionClass
+     */
     private function resolveMethods(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getMethods() as $method) {

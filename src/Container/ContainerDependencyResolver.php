@@ -36,7 +36,7 @@ final class ContainerDependencyResolver
     /** @var DefinitionHintInterface[] */
     private readonly array $definitionHints;
     /** @var DefinitionInterface[] */
-    private array $definitions;
+    private array $definitions = [];
     private readonly FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig;
     /** @var array<string, int> */
     private readonly array $excludedFileBasedDefinitions;
