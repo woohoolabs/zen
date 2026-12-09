@@ -26,10 +26,7 @@ use function dirname;
 
 class WildcardPreloadTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getOnlyConcreteClassNames(): void
+    public function testGetOnlyConcreteClassNames(): void
     {
         $preload = WildcardPreload::create($this->getSourcePath(), true);
 
@@ -50,10 +47,7 @@ class WildcardPreloadTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getClassNames(): void
+    public function testGetClassNames(): void
     {
         $preload = WildcardPreload::create($this->getSourcePath(), false);
 

@@ -26,10 +26,7 @@ use function dirname;
 
 class WildcardHintTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getDefinitionHintsWithPrefixPattern(): void
+    public function testGetDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = new WildcardHint(
             $this->getSourcePath(),
@@ -48,10 +45,7 @@ class WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getPrototypeDefinitionHintsWithPrefixPattern(): void
+    public function testGetPrototypeDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = WildcardHint::prototype(
             $this->getSourcePath(),
@@ -70,10 +64,7 @@ class WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getSingletonDefinitionHintsWithPrefixPattern(): void
+    public function testGetSingletonDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = WildcardHint::singleton(
             $this->getSourcePath(),
@@ -92,10 +83,7 @@ class WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function geNonExistentDefinitionHintsWithPrefixPattern(): void
+    public function testGeNonExistentDefinitionHintsWithPrefixPattern(): void
     {
         $wildcardHint = new WildcardHint(
             $this->getSourcePath(),
@@ -105,13 +93,10 @@ class WildcardHintTest extends TestCase
 
         $definitionHints = $wildcardHint->getDefinitionHints();
 
-        $this->assertEmpty($definitionHints);
+        $this->assertSame([], $definitionHints);
     }
 
-    /**
-     * @test
-     */
-    public function getDefinitionHintsWithPostfixPattern(): void
+    public function testGetDefinitionHintsWithPostfixPattern(): void
     {
         $wildcardHint = new WildcardHint(
             $this->getSourcePath(),
@@ -130,10 +115,7 @@ class WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getDefinitionHintsWithInfixPattern(): void
+    public function testGetDefinitionHintsWithInfixPattern(): void
     {
         $wildcardHint = new WildcardHint(
             $this->getSourcePath(),
@@ -152,10 +134,7 @@ class WildcardHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function geNonExistentDefinitionHintsWithOnlyPattern(): void
+    public function testGeNonExistentDefinitionHintsWithOnlyPattern(): void
     {
         $wildcardHint = new WildcardHint(
             $this->getSourcePath(),

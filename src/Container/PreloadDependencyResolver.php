@@ -128,7 +128,6 @@ final class PreloadDependencyResolver
     private function resolveProperties($reflectionClass): void
     {
         foreach ($reflectionClass->getProperties() as $property) {
-            $propertyClass = null;
             $propertyType = $property->getType();
 
             if ($propertyType === null) {

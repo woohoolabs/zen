@@ -20,10 +20,7 @@ use function substr;
 
 class SelfDefinitionTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function isSingleton(): void
+    public function testIsSingleton(): void
     {
         $definition = new SelfDefinition("");
 
@@ -32,10 +29,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertTrue($singleton);
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPoint(): void
+    public function testIsEntryPoint(): void
     {
         $definition = new SelfDefinition("");
 
@@ -44,10 +38,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertFalse($isEntryPoint);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBased(): void
+    public function testIsFileBased(): void
     {
         $definition = new SelfDefinition("");
 
@@ -56,10 +47,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertFalse($isFileBased);
     }
 
-    /**
-     * @test
-     */
-    public function getSingletonReferenceCount(): void
+    public function testGetSingletonReferenceCount(): void
     {
         $definition = new SelfDefinition("");
 
@@ -68,10 +56,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertEquals(0, $referenceCount);
     }
 
-    /**
-     * @test
-     */
-    public function increaseReferenceCount(): void
+    public function testIncreaseReferenceCount(): void
     {
         $definition = new SelfDefinition("");
 
@@ -83,10 +68,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertEquals(0, $definition->getPrototypeReferenceCount());
     }
 
-    /**
-     * @test
-     */
-    public function needsDependencyResolution(): void
+    public function testNeedsDependencyResolution(): void
     {
         $definition = new SelfDefinition("");
 
@@ -95,10 +77,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertFalse($needsDependencyResolution);
     }
 
-    /**
-     * @test
-     */
-    public function resolveDependencies(): void
+    public function testResolveDependencies(): void
     {
         $definition = new SelfDefinition("");
 
@@ -107,22 +86,16 @@ class SelfDefinitionTest extends TestCase
         $this->assertSame($definition, $result);
     }
 
-    /**
-     * @test
-     */
-    public function getClassDependencies(): void
+    public function testGetClassDependencies(): void
     {
         $definition = new SelfDefinition("");
 
         $classDependencies = $definition->getClassDependencies();
 
-        $this->assertEmpty($classDependencies);
+        $this->assertSame([], $classDependencies);
     }
 
-    /**
-     * @test
-     */
-    public function instantiate(): void
+    public function testInstantiate(): void
     {
         $definition = new SelfDefinition("");
 
@@ -131,10 +104,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertInstanceOf(RuntimeContainer::class, $object);
     }
 
-    /**
-     * @test
-     */
-    public function compile(): void
+    public function testCompile(): void
     {
         $definition = new SelfDefinition("");
 
@@ -151,10 +121,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("SelfDefinition.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenIndented(): void
+    public function testCompileWhenIndented(): void
     {
         $definition = new SelfDefinition("");
 
@@ -171,10 +138,7 @@ class SelfDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("SelfDefinitionWhenIndented.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenInlined(): void
+    public function testCompileWhenInlined(): void
     {
         $definition = new SelfDefinition("");
 

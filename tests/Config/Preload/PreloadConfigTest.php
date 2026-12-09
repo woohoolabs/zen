@@ -10,10 +10,7 @@ use WoohooLabs\Zen\Config\Preload\PreloadConfig;
 
 class PreloadConfigTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getRelativeBasePathWhenEmpty(): void
+    public function testGetRelativeBasePathWhenEmpty(): void
     {
         $preloadConfig = PreloadConfig::create("");
 
@@ -22,10 +19,7 @@ class PreloadConfigTest extends TestCase
         $this->assertEquals("", $relativeBasePath);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeBasePathWhenNonEmpty(): void
+    public function testGetRelativeBasePathWhenNonEmpty(): void
     {
         $preloadConfig = PreloadConfig::create("/root");
 
@@ -34,10 +28,7 @@ class PreloadConfigTest extends TestCase
         $this->assertEquals("/root", $relativeBasePath);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeBasePathWhenBasePathHasTrailingSlash(): void
+    public function testGetRelativeBasePathWhenBasePathHasTrailingSlash(): void
     {
         $preloadConfig = PreloadConfig::create("/root/");
 
@@ -46,10 +37,7 @@ class PreloadConfigTest extends TestCase
         $this->assertEquals("/root", $relativeBasePath);
     }
 
-    /**
-     * @test
-     */
-    public function setRelativeBasePath(): void
+    public function testSetRelativeBasePath(): void
     {
         $preloadConfig = PreloadConfig::create("");
 
@@ -58,22 +46,16 @@ class PreloadConfigTest extends TestCase
         $this->assertEquals("/root", $preloadConfig->getRelativeBasePath());
     }
 
-    /**
-     * @test
-     */
-    public function getPreloadedClassesWhenEmpty(): void
+    public function testGetPreloadedClassesWhenEmpty(): void
     {
         $preloadConfig = PreloadConfig::create("");
 
         $preloadedClasses = $preloadConfig->getPreloadedClasses();
 
-        $this->assertEmpty($preloadedClasses);
+        $this->assertSame([], $preloadedClasses);
     }
 
-    /**
-     * @test
-     */
-    public function getPreloadedClasses(): void
+    public function testGetPreloadedClasses(): void
     {
         $preloadConfig = PreloadConfig::create("");
 
@@ -91,22 +73,16 @@ class PreloadConfigTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getPreloadedFilesWhenEmpty(): void
+    public function testGetPreloadedFilesWhenEmpty(): void
     {
         $preloadConfig = PreloadConfig::create("");
 
         $preloadedFiles = $preloadConfig->getPreloadedFiles();
 
-        $this->assertEmpty($preloadedFiles);
+        $this->assertSame([], $preloadedFiles);
     }
 
-    /**
-     * @test
-     */
-    public function getPreloadedFiles(): void
+    public function testGetPreloadedFiles(): void
     {
         $preloadConfig = PreloadConfig::create("");
 

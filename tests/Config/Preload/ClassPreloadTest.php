@@ -10,10 +10,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\EntryPoint\EntryPointA;
 
 class ClassPreloadTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getClassNames(): void
+    public function testGetClassNames(): void
     {
         $preload = ClassPreload::create(EntryPointA::class);
 

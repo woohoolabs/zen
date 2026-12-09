@@ -14,10 +14,7 @@ use function file_get_contents;
 
 class PreloadCompilerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function compilePreloadFileWhenEmpty(): void
+    public function testCompilePreloadFileWhenEmpty(): void
     {
         $compiler = new PreloadCompiler();
 
@@ -29,10 +26,7 @@ class PreloadCompilerTest extends TestCase
         $this->assertEquals($this->getCompiledPreloadFileSourceCode("EmptyPreloadFile.php"), $preloadFile);
     }
 
-    /**
-     * @test
-     */
-    public function compilePreloadFileWithAbsoluteLinks(): void
+    public function testCompilePreloadFileWithAbsoluteLinks(): void
     {
         $compiler = new PreloadCompiler();
 
@@ -47,10 +41,7 @@ class PreloadCompilerTest extends TestCase
         $this->assertEquals($this->getCompiledPreloadFileSourceCode("PreloadFileWithAbsoluteLinks.php"), $preloadFile);
     }
 
-    /**
-     * @test
-     */
-    public function compilePreloadFileWithRelativeLinks(): void
+    public function testCompilePreloadFileWithRelativeLinks(): void
     {
         $compiler = new PreloadCompiler();
 

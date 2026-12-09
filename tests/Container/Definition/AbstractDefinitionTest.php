@@ -6,13 +6,13 @@ namespace WoohooLabs\Zen\Tests\Container\Definition;
 
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Zen\Tests\Double\TestDefinition;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadA;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadB;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadC;
 
 class AbstractDefinitionTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getId(): void
+    public function testGetId(): void
     {
         $definition = new TestDefinition("A");
 
@@ -21,10 +21,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertEquals("A", $id);
     }
 
-    /**
-     * @test
-     */
-    public function getHash(): void
+    public function testGetHash(): void
     {
         $definition = new TestDefinition("A");
 
@@ -33,10 +30,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertEquals("A", $hash);
     }
 
-    /**
-     * @test
-     */
-    public function getFCQNHash(): void
+    public function testGetFCQNHash(): void
     {
         $definition = new TestDefinition("A\\B");
 
@@ -45,10 +39,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertEquals("A__B", $hash);
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPointWhenTrue(): void
+    public function testIsEntryPointWhenTrue(): void
     {
         $definition = new TestDefinition("", true, true);
 
@@ -57,10 +48,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertTrue($entryPoint);
     }
 
-    /**
-     * @test
-     */
-    public function isSingletonWhenTrue(): void
+    public function testIsSingletonWhenTrue(): void
     {
         $definition = new TestDefinition("", true);
 
@@ -69,10 +57,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertTrue($singleton);
     }
 
-    /**
-     * @test
-     */
-    public function isSingletonWhenFalse(): void
+    public function testIsSingletonWhenFalse(): void
     {
         $definition = new TestDefinition("", false);
 
@@ -81,10 +66,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertFalse($singleton);
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPointWhenFalse(): void
+    public function testIsEntryPointWhenFalse(): void
     {
         $definition = new TestDefinition("", true, false);
 
@@ -93,10 +75,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertFalse($entryPoint);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedWhenTrue(): void
+    public function testIsFileBasedWhenTrue(): void
     {
         $definition = new TestDefinition("", true, false, true);
 
@@ -105,10 +84,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertTrue($fileBased);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedWhenFalse(): void
+    public function testIsFileBasedWhenFalse(): void
     {
         $definition = new TestDefinition("", true, false, false);
 
@@ -117,10 +93,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertFalse($fileBased);
     }
 
-    /**
-     * @test
-     */
-    public function getSingletonReferenceCountWhen0(): void
+    public function testGetSingletonReferenceCountWhen0(): void
     {
         $definition = new TestDefinition("", true, false, false, 0);
 
@@ -129,10 +102,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertEquals(0, $referenceCount);
     }
 
-    /**
-     * @test
-     */
-    public function getSingletonReferenceCountWhenMore(): void
+    public function testGetSingletonReferenceCountWhenMore(): void
     {
         $definition = new TestDefinition("", true, false, false, 2);
 
@@ -141,10 +111,7 @@ class AbstractDefinitionTest extends TestCase
         $this->assertEquals(2, $referenceCount);
     }
 
-    /**
-     * @test
-     */
-    public function increaseReferenceCount(): void
+    public function testIncreaseReferenceCount(): void
     {
         $definition = new TestDefinition("", true, false, false, 0);
 
@@ -154,5 +121,31 @@ class AbstractDefinitionTest extends TestCase
 
         $this->assertEquals(1, $definition->getSingletonReferenceCount());
         $this->assertEquals(1, $definition->getPrototypeReferenceCount());
+    }
+
+    public function testCollectParentClassesPlacesInheritedInterfaceAfterParent(): void
+    {
+        $definition = new TestDefinition(PreloadA::class);
+        $relatedClasses = [PreloadC::class => PreloadC::class];
+
+        $definition->collectParentClasses(PreloadA::class, $relatedClasses);
+
+        $this->assertSame(
+            [
+                PreloadB::class => PreloadB::class,
+                PreloadC::class => PreloadC::class,
+            ],
+            $relatedClasses
+        );
+    }
+
+    public function testCollectParentClassesIgnoresUnknownClass(): void
+    {
+        $definition = new TestDefinition("UnknownClass");
+        $relatedClasses = [PreloadC::class => PreloadC::class];
+
+        $definition->collectParentClasses("UnknownClass", $relatedClasses);
+
+        $this->assertSame([PreloadC::class => PreloadC::class], $relatedClasses);
     }
 }

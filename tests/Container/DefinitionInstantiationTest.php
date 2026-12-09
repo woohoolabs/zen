@@ -11,16 +11,13 @@ use WoohooLabs\Zen\Tests\Double\DummyCompilerConfig;
 
 class DefinitionInstantiationTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function construct(): void
+    public function testConstruct(): void
     {
         $instantiation = $this->createDefinitionInstantiation();
 
         $this->assertInstanceOf(RuntimeContainer::class, $instantiation->container);
-        $this->assertEmpty($instantiation->definitions);
-        $this->assertEmpty($instantiation->singletonEntries);
+        $this->assertSame([], $instantiation->definitions);
+        $this->assertSame([], $instantiation->singletonEntries);
     }
 
     private function createDefinitionInstantiation(): DefinitionInstantiation

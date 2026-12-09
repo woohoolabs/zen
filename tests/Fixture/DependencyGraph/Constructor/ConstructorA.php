@@ -10,7 +10,7 @@ class ConstructorA
      * @param ConstructorC $c
      * @param bool $d
      */
-    public function __construct(ConstructorB $b, $c, bool $d = true, string $e = null)
+    public function __construct(ConstructorB $b, $c, bool $d = true, ?string $e = null)
     {
     }
 }

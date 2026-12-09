@@ -15,10 +15,7 @@ use function file_get_contents;
 
 class ContainerCompilerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function compileContainerWithoutNamespace(): void
+    public function testCompileContainerWithoutNamespace(): void
     {
         $compiler = new ContainerCompiler();
 
@@ -31,10 +28,7 @@ class ContainerCompilerTest extends TestCase
         $this->assertEquals($this->getCompiledContainerSourceCode("EmptyContainerWithoutNamespace.php"), $container["container"]);
     }
 
-    /**
-     * @test
-     */
-    public function compileContainerWithNamespace(): void
+    public function testCompileContainerWithNamespace(): void
     {
         $compiler = new ContainerCompiler();
 
@@ -47,10 +41,7 @@ class ContainerCompilerTest extends TestCase
         $this->assertEquals($this->getCompiledContainerSourceCode("EmptyContainerWithNamespace.php"), $container["container"]);
     }
 
-    /**
-     * @test
-     */
-    public function compileContainerWithoutEntryPointWithEntry(): void
+    public function testCompileContainerWithoutEntryPointWithEntry(): void
     {
         $compiler = new ContainerCompiler();
 
@@ -65,10 +56,7 @@ class ContainerCompilerTest extends TestCase
         $this->assertEquals($this->getCompiledContainerSourceCode("ContainerWithEntry.php"), $container["container"]);
     }
 
-    /**
-     * @test
-     */
-    public function compileContainerWithEntryPoint(): void
+    public function testCompileContainerWithEntryPoint(): void
     {
         $compiler = new ContainerCompiler();
 
@@ -93,10 +81,7 @@ class ContainerCompilerTest extends TestCase
         $this->assertEquals($this->getCompiledContainerSourceCode("ContainerWithEntryPoint.php"), $container["container"]);
     }
 
-    /**
-     * @test
-     */
-    public function compileContainerWithFileBasedEntryPointWhenInlinable(): void
+    public function testCompileContainerWithFileBasedEntryPointWhenInlinable(): void
     {
         $compiler = new ContainerCompiler();
 
@@ -132,10 +117,7 @@ class ContainerCompilerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileContainerWithFileBasedEntryPointWhenNotInlinable(): void
+    public function testCompileContainerWithFileBasedEntryPointWhenNotInlinable(): void
     {
         $compiler = new ContainerCompiler();
 

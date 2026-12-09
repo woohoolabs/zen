@@ -41,10 +41,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Mixed\MixedD;
 
 class ContainerDependencyResolverTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function resolveClassWhenNonEntryPoint(): void
+    public function testResolveClassWhenNonEntryPoint(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ConstructorA::class);
 
@@ -53,10 +50,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoint(ConstructorB::class);
     }
 
-    /**
-     * @test
-     */
-    public function resolveClassWhenConstructorDependencies(): void
+    public function testResolveClassWhenConstructorDependencies(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ConstructorA::class);
 
@@ -87,10 +81,7 @@ class ContainerDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolveConstructorDependencies(): void
+    public function testResolveConstructorDependencies(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ConstructorA::class);
 
@@ -121,10 +112,7 @@ class ContainerDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolvePropertyDependencies(): void
+    public function testResolvePropertyDependencies(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             AttributeA::class,
@@ -168,10 +156,7 @@ class ContainerDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolveAllDependencies(): void
+    public function testResolveAllDependencies(): void
     {
         $dependencyResolver = $this->createDependencyResolver(MixedA::class);
 
@@ -204,10 +189,7 @@ class ContainerDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolvePrototypeDependency(): void
+    public function testResolvePrototypeDependency(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             ConstructorD::class,
@@ -229,10 +211,7 @@ class ContainerDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolveAliasedDependency(): void
+    public function testResolveAliasedDependency(): void
     {
         $dependencyResolver = $this->createDependencyResolver(
             ConstructorC::class,
@@ -260,10 +239,7 @@ class ContainerDependencyResolverTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenInexistentClass(): void
+    public function testResolveEntryPointsWhenInexistentClass(): void
     {
         $dependencyResolver = $this->createDependencyResolver("InexistentClass");
 
@@ -272,10 +248,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenPropertyWithoutTypeHint(): void
+    public function testResolveEntryPointsWhenPropertyWithoutTypeHint(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionA::class);
 
@@ -284,10 +257,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenPropertyWithoutDefaultValueWithScalarTypeHint(): void
+    public function testResolveEntryPointsWhenPropertyWithoutDefaultValueWithScalarTypeHint(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionB::class);
 
@@ -296,10 +266,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenConstructorParameterWithoutDefaultValueWithScalarTypeHint(): void
+    public function testResolveEntryPointsWhenConstructorParameterWithoutDefaultValueWithScalarTypeHint(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionC::class);
 
@@ -308,10 +275,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenConstructorParameterWithoutDefaultValueWithScalarDocBlock(): void
+    public function testResolveEntryPointsWhenConstructorParameterWithoutDefaultValueWithScalarDocBlock(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionD::class);
 
@@ -320,10 +284,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenPropertyWithoutTypeInfo(): void
+    public function testResolveEntryPointsWhenPropertyWithoutTypeInfo(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionE::class);
 
@@ -332,10 +293,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenStaticProperty(): void
+    public function testResolveEntryPointsWhenStaticProperty(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionF::class);
 
@@ -344,10 +302,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenPropertyWithUnionType(): void
+    public function testResolveEntryPointsWhenPropertyWithUnionType(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionG::class);
 
@@ -356,10 +311,7 @@ class ContainerDependencyResolverTest extends TestCase
         $dependencyResolver->resolveEntryPoints();
     }
 
-    /**
-     * @test
-     */
-    public function resolveEntryPointsWhenParamWithUnionType(): void
+    public function testResolveEntryPointsWhenParamWithUnionType(): void
     {
         $dependencyResolver = $this->createDependencyResolver(ExceptionH::class);
 

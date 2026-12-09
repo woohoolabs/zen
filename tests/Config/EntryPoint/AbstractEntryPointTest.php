@@ -10,10 +10,7 @@ use WoohooLabs\Zen\Tests\Double\TestEntryPoint;
 
 class AbstractEntryPointTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function isFileBasedFalseByDefaultWhenDisabledGlobally(): void
+    public function testIsFileBasedFalseByDefaultWhenDisabledGlobally(): void
     {
         $entryPoint = new TestEntryPoint();
 
@@ -22,10 +19,7 @@ class AbstractEntryPointTest extends TestCase
         $this->assertFalse($isFileBased);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedTrueByDefaultWhenEnabledGlobally(): void
+    public function testIsFileBasedTrueByDefaultWhenEnabledGlobally(): void
     {
         $entryPoint = new TestEntryPoint();
 
@@ -34,10 +28,7 @@ class AbstractEntryPointTest extends TestCase
         $this->assertTrue($isFileBased);
     }
 
-    /**
-     * @test
-     */
-    public function fileBasedWhenDisabledGlobally(): void
+    public function testFileBasedWhenDisabledGlobally(): void
     {
         $entryPoint = new TestEntryPoint();
 
@@ -46,10 +37,7 @@ class AbstractEntryPointTest extends TestCase
         $this->assertTrue($entryPoint->isFileBased(FileBasedDefinitionConfig::disabledGlobally()));
     }
 
-    /**
-     * @test
-     */
-    public function fileBasedWhenEnabledGlobally(): void
+    public function testFileBasedWhenEnabledGlobally(): void
     {
         $entryPoint = new TestEntryPoint();
 
@@ -58,10 +46,7 @@ class AbstractEntryPointTest extends TestCase
         $this->assertTrue($entryPoint->isFileBased(FileBasedDefinitionConfig::enabledGlobally("")));
     }
 
-    /**
-     * @test
-     */
-    public function disableFileBasedWhenDisabledGlobally(): void
+    public function testDisableFileBasedWhenDisabledGlobally(): void
     {
         $entryPoint = new TestEntryPoint();
 
@@ -71,10 +56,7 @@ class AbstractEntryPointTest extends TestCase
         $this->assertFalse($entryPoint->isFileBased(FileBasedDefinitionConfig::disabledGlobally()));
     }
 
-    /**
-     * @test
-     */
-    public function disableFileBasedWhenEnabledGlobally(): void
+    public function testDisableFileBasedWhenEnabledGlobally(): void
     {
         $entryPoint = new TestEntryPoint();
 

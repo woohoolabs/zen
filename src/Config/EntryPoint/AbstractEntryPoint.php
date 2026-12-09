@@ -8,7 +8,7 @@ use WoohooLabs\Zen\Config\FileBasedDefinition\FileBasedDefinitionConfigInterface
 
 abstract class AbstractEntryPoint implements EntryPointInterface
 {
-    private ?bool $fileBased;
+    private ?bool $fileBased = null;
 
     public function fileBased(): static
     {

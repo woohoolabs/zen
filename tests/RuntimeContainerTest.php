@@ -16,10 +16,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorA;
 
 class RuntimeContainerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function hasReturnsFalse(): void
+    public function testHasReturnsFalse(): void
     {
         $container = $this->createRuntimeContainer([ConstructorA::class], []);
 
@@ -28,10 +25,7 @@ class RuntimeContainerTest extends TestCase
         $this->assertFalse($hasEntry);
     }
 
-    /**
-     * @test
-     */
-    public function hasReturnsTrue(): void
+    public function testHasReturnsTrue(): void
     {
         $container = $this->createRuntimeContainer([ConstructorA::class], []);
 
@@ -42,10 +36,7 @@ class RuntimeContainerTest extends TestCase
         $this->assertTrue($hasEntry2);
     }
 
-    /**
-     * @test
-     */
-    public function getThrowsNotFoundException(): void
+    public function testGetThrowsNotFoundException(): void
     {
         $container = $this->createRuntimeContainer([ConstructorA::class], []);
 
@@ -54,10 +45,7 @@ class RuntimeContainerTest extends TestCase
         $container->get("TestContainerEntry");
     }
 
-    /**
-     * @test
-     */
-    public function getReturnsPrototypeEntry(): void
+    public function testGetReturnsPrototypeEntry(): void
     {
         $container = $this->createRuntimeContainer(
             [ConstructorA::class],
@@ -73,10 +61,7 @@ class RuntimeContainerTest extends TestCase
         $this->assertNotSame($entry1, $entry2);
     }
 
-    /**
-     * @test
-     */
-    public function getReturnsSingletonEntry(): void
+    public function testGetReturnsSingletonEntry(): void
     {
         $container = $this->createRuntimeContainer([ConstructorA::class], []);
 

@@ -174,7 +174,7 @@ class ClassDefinition extends AbstractDefinition
     }
 
     /**
-     * @return array<int, string|int|float|bool|array<mixed, mixed>|null>
+     * @return list<string>
      */
     public function getOverriddenConstructorParameters(): array
     {
@@ -187,7 +187,7 @@ class ClassDefinition extends AbstractDefinition
     }
 
     /**
-     * @return array<int, string|int|float|bool|array<mixed, mixed>|null>
+     * @return list<string>
      */
     public function getOverriddenProperties(): array
     {

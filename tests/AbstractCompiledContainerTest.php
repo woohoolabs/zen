@@ -15,10 +15,7 @@ use WoohooLabs\Zen\Tests\Fixture\Container\ContainerWithInjectedProperty;
 
 class AbstractCompiledContainerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function hasReturnsFalse(): void
+    public function testHasReturnsFalse(): void
     {
         $container = $this->createStubSingletonContainer();
 
@@ -27,10 +24,7 @@ class AbstractCompiledContainerTest extends TestCase
         $this->assertFalse($hasEntry);
     }
 
-    /**
-     * @test
-     */
-    public function hasReturnsTrue(): void
+    public function testHasReturnsTrue(): void
     {
         $container = $this->createStubSingletonContainer();
 
@@ -39,10 +33,7 @@ class AbstractCompiledContainerTest extends TestCase
         $this->assertTrue($hasEntry);
     }
 
-    /**
-     * @test
-     */
-    public function getThrowsNotFoundException(): void
+    public function testGetThrowsNotFoundException(): void
     {
         $container = $this->createStubSingletonContainer();
 
@@ -51,10 +42,7 @@ class AbstractCompiledContainerTest extends TestCase
         $container->get("TestContainerEntry");
     }
 
-    /**
-     * @test
-     */
-    public function getReturnsPrototypeEntry(): void
+    public function testGetReturnsPrototypeEntry(): void
     {
         $container = $this->createStubPrototypeContainer();
 
@@ -66,10 +54,7 @@ class AbstractCompiledContainerTest extends TestCase
         $this->assertNotSame($entry1, $entry2);
     }
 
-    /**
-     * @test
-     */
-    public function getReturnsSingletonEntry(): void
+    public function testGetReturnsSingletonEntry(): void
     {
         $container = $this->createStubSingletonContainer();
 
@@ -81,10 +66,7 @@ class AbstractCompiledContainerTest extends TestCase
         $this->assertSame($entry1, $entry2);
     }
 
-    /**
-     * @test
-     */
-    public function setProperty(): void
+    public function testSetProperty(): void
     {
         $container = new ContainerWithInjectedProperty();
 

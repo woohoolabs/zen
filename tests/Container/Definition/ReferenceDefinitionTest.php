@@ -22,10 +22,7 @@ use function substr;
 
 class ReferenceDefinitionTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function needsDependencyResolution(): void
+    public function testNeedsDependencyResolution(): void
     {
         $definition = new ReferenceDefinition("", "");
 
@@ -34,10 +31,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertFalse($needsDependencyResolution);
     }
 
-    /**
-     * @test
-     */
-    public function resolveDependencies(): void
+    public function testResolveDependencies(): void
     {
         $definition = new ReferenceDefinition("", "");
 
@@ -46,10 +40,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertSame($definition, $result);
     }
 
-    /**
-     * @test
-     */
-    public function getClassDependencies(): void
+    public function testGetClassDependencies(): void
     {
         $definition = new ReferenceDefinition("X\\A", "X\\B");
 
@@ -58,10 +49,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals(["X\\B"], $classDependencies);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenSingleton(): void
+    public function testInstantiateWhenSingleton(): void
     {
         $definition = ReferenceDefinition::singleton("X\\D", ConstructorD::class, true);
         $instantiation = $this->createDefinitionInstantiation(
@@ -78,10 +66,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertSame($object1, $object2);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenPrototypeWithSingletonReference(): void
+    public function testInstantiateWhenPrototypeWithSingletonReference(): void
     {
         $definition = ReferenceDefinition::prototype("X\\D", ConstructorD::class, true);
         $instantiation = $this->createDefinitionInstantiation(
@@ -98,10 +83,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertSame($object1, $object2);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenPrototypeWithPrototypeReference(): void
+    public function testInstantiateWhenPrototypeWithPrototypeReference(): void
     {
         $definition = ReferenceDefinition::prototype("X\\D", ConstructorD::class, true);
         $instantiation = $this->createDefinitionInstantiation(
@@ -118,10 +100,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertNotSame($object1, $object2);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenUnoptimizedSingletonClass(): void
+    public function testCompileWhenUnoptimizedSingletonClass(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", false, false, 2);
 
@@ -141,10 +120,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenUnoptimizedSingleton.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenUnoptimizedSingletonEntryPoint(): void
+    public function testCompileWhenUnoptimizedSingletonEntryPoint(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", true, false, 0, 0);
 
@@ -164,10 +140,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenUnoptimizedSingleton.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenOptimizedSingleton(): void
+    public function testCompileWhenOptimizedSingleton(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", false, false, 0, 0);
 
@@ -187,10 +160,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenOptimizedSingleton.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenUnoptimizedSingletonReference(): void
+    public function testCompileWhenUnoptimizedSingletonReference(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", true);
 
@@ -210,10 +180,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenUnoptimizedSingletonReference.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenPrototype(): void
+    public function testCompileWhenPrototype(): void
     {
         $definition = ReferenceDefinition::prototype("X\\A", "X\\B", true);
 
@@ -233,10 +200,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenPrototype.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenIndented(): void
+    public function testCompileWhenIndented(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", true);
 
@@ -256,10 +220,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenIndented.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenInlined(): void
+    public function testCompileWhenInlined(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", true, false);
 
@@ -279,10 +240,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getInlinedDefinitionSourceCode("ReferenceDefinitionWhenInlined.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenBothFileBased(): void
+    public function testCompileWhenBothFileBased(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", true, true);
 
@@ -302,10 +260,7 @@ class ReferenceDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ReferenceDefinitionWhenBothFileBased.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenOnlyChildFileBased(): void
+    public function testCompileWhenOnlyChildFileBased(): void
     {
         $definition = ReferenceDefinition::singleton("X\\A", "X\\B", true, false);
 

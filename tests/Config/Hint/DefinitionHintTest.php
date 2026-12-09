@@ -15,10 +15,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassB;
 
 class DefinitionHintTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function singleton(): void
+    public function testSingleton(): void
     {
         $hint = DefinitionHint::singleton(ClassA::class);
 
@@ -27,10 +24,7 @@ class DefinitionHintTest extends TestCase
         $this->assertTrue($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function prototype(): void
+    public function testPrototype(): void
     {
         $hint = DefinitionHint::prototype(ClassA::class);
 
@@ -39,10 +33,7 @@ class DefinitionHintTest extends TestCase
         $this->assertFalse($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function setSingletonScope(): void
+    public function testSetSingletonScope(): void
     {
         $hint = DefinitionHint::prototype(ClassA::class);
 
@@ -51,10 +42,7 @@ class DefinitionHintTest extends TestCase
         $this->assertTrue($hint->isSingleton());
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWhenIdMismatch(): void
+    public function testToDefinitionsWhenIdMismatch(): void
     {
         $hint = DefinitionHint::singleton(ClassA::class);
 
@@ -69,10 +57,7 @@ class DefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function setParameterWhenNotScalarOrArray(): void
+    public function testSetParameterWhenNotScalarOrArray(): void
     {
         $this->expectException(ContainerException::class);
 
@@ -80,10 +65,7 @@ class DefinitionHintTest extends TestCase
             ->setParameter("param", new stdClass());
     }
 
-    /**
-     * @test
-     */
-    public function setPropertyWhenNotScalarOrArray(): void
+    public function testSetPropertyWhenNotScalarOrArray(): void
     {
         $this->expectException(ContainerException::class);
 
@@ -91,10 +73,7 @@ class DefinitionHintTest extends TestCase
             ->setProperty("param", new stdClass());
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWhenParameterAndPropertySetAndIdMismatch(): void
+    public function testToDefinitionsWhenParameterAndPropertySetAndIdMismatch(): void
     {
         $hint = DefinitionHint::singleton(ClassA::class)
             ->setParameter("param", "value")
@@ -122,10 +101,7 @@ class DefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWhenPrototype(): void
+    public function testToDefinitionsWhenPrototype(): void
     {
         $hint = DefinitionHint::prototype(ClassA::class);
 
@@ -139,10 +115,7 @@ class DefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWhenParameterSet(): void
+    public function testToDefinitionsWhenParameterSet(): void
     {
         $hint = DefinitionHint::singleton(ClassA::class)
             ->setParameter("param", ["abc"]);
@@ -166,10 +139,7 @@ class DefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWhenPropertySet(): void
+    public function testToDefinitionsWhenPropertySet(): void
     {
         $hint = DefinitionHint::singleton(ClassA::class)
             ->setProperty("property", "value");
@@ -193,10 +163,7 @@ class DefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function setPrototypeScope(): void
+    public function testSetPrototypeScope(): void
     {
         $hint = DefinitionHint::singleton(ClassA::class);
 
@@ -205,10 +172,7 @@ class DefinitionHintTest extends TestCase
         $this->assertFalse($hint->isSingleton());
     }
 
-    /**
-     * @test
-     */
-    public function getClassName(): void
+    public function testGetClassName(): void
     {
         $hint = DefinitionHint::prototype(ClassA::class);
 

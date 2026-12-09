@@ -24,10 +24,7 @@ use function dirname;
 
 class AbstractContainerConfigTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createEntryPointsWhenInvalidType(): void
+    public function testCreateEntryPointsWhenInvalidType(): void
     {
         $this->expectException(ContainerException::class);
 
@@ -40,10 +37,7 @@ class AbstractContainerConfigTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function createEntryPoints(): void
+    public function testCreateEntryPoints(): void
     {
         $config = new StubContainerConfig(
             [
@@ -65,10 +59,7 @@ class AbstractContainerConfigTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function createDefinitionHintsWhenInvalidType(): void
+    public function testCreateDefinitionHintsWhenInvalidType(): void
     {
         $this->expectException(ContainerException::class);
 
@@ -82,10 +73,7 @@ class AbstractContainerConfigTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function createDefinitionHintsWithoutWildcardHints(): void
+    public function testCreateDefinitionHintsWithoutWildcardHints(): void
     {
         $config = new StubContainerConfig(
             [
@@ -108,10 +96,7 @@ class AbstractContainerConfigTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function createDefinitionHintsWithOnlyWildcardHints(): void
+    public function testCreateDefinitionHintsWithOnlyWildcardHints(): void
     {
         $config = new StubContainerConfig(
             [
@@ -139,10 +124,7 @@ class AbstractContainerConfigTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function createDefinitionHintsWithHintsAndWildcardHints(): void
+    public function testCreateDefinitionHintsWithHintsAndWildcardHints(): void
     {
         $config = new StubContainerConfig(
             [

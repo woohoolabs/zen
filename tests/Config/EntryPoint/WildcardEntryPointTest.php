@@ -26,10 +26,7 @@ use function dirname;
 
 class WildcardEntryPointTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getOnlyConcreteClassNames(): void
+    public function testGetOnlyConcreteClassNames(): void
     {
         $entryPoint = WildcardEntryPoint::create($this->getSourcePath());
 
@@ -50,10 +47,7 @@ class WildcardEntryPointTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getClassNames(): void
+    public function testGetClassNames(): void
     {
         $entryPoint = WildcardEntryPoint::create($this->getSourcePath(), false);
 

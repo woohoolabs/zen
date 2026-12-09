@@ -18,10 +18,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\ClassD;
 
 class ContextDependentDefinitionHintTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function toDefinitionsWithOnlyDefault(): void
+    public function testToDefinitionsWithOnlyDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create(ClassA::class);
 
@@ -40,10 +37,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWithOnlySetDefault(): void
+    public function testToDefinitionsWithOnlySetDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create()
             ->setDefaultClass(ClassA::class);
@@ -63,10 +57,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWithOnlyPrototypeDefault(): void
+    public function testToDefinitionsWithOnlyPrototypeDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create(
             DefinitionHint::prototype(ClassA::class)
@@ -87,10 +78,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWithoutDefault(): void
+    public function testToDefinitionsWithoutDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create()
             ->setClassContext(
@@ -119,10 +107,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toPrototypeDefinitionsWithoutDefault(): void
+    public function testToPrototypeDefinitionsWithoutDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create()
             ->setClassContext(
@@ -151,10 +136,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toMultipleDefinitionsWithoutDefault(): void
+    public function testToMultipleDefinitionsWithoutDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create()
             ->setClassContext(
@@ -191,10 +173,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWithDefault(): void
+    public function testToDefinitionsWithDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create(DefinitionHint::prototype(ClassB::class))
             ->setClassContext(
@@ -224,10 +203,7 @@ class ContextDependentDefinitionHintTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function toDefinitionsWithOverriddenDefault(): void
+    public function testToDefinitionsWithOverriddenDefault(): void
     {
         $hint = ContextDependentDefinitionHint::create(DefinitionHint::prototype(ClassA::class))
             ->setClassContext(

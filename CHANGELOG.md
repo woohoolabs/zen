@@ -2,9 +2,16 @@
 
 ADDED:
 
+- Test on PHP 8.5 and 8.6 with PHPUnit 13.
+
 CHANGED:
 
+- Raise the minimum PHP version to 8.1 and run its tests with PHPUnit 10.5.
+- Update PHPStan, PHPUnit and the CI workflow.
+
 REMOVED:
+
+- Drop support for PHPUnit 9.
 
 FIXED:
 

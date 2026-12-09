@@ -11,10 +11,7 @@ use WoohooLabs\Zen\Container\DefinitionCompilation;
 
 class DefinitionCompilationTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getFileBasedDefinitionConfig(): void
+    public function testGetFileBasedDefinitionConfig(): void
     {
         $compilation = new DefinitionCompilation(FileBasedDefinitionConfig::disabledGlobally(), []);
 
@@ -23,10 +20,7 @@ class DefinitionCompilationTest extends TestCase
         $this->assertEquals(FileBasedDefinitionConfig::disabledGlobally(), $fileBasedDefinitionConfig);
     }
 
-    /**
-     * @test
-     */
-    public function getDefinitions(): void
+    public function testGetDefinitions(): void
     {
         $compilation = new DefinitionCompilation(
             FileBasedDefinitionConfig::disabledGlobally(),
@@ -45,10 +39,7 @@ class DefinitionCompilationTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getDefinition(): void
+    public function testGetDefinition(): void
     {
         $compilation = new DefinitionCompilation(
             FileBasedDefinitionConfig::disabledGlobally(),

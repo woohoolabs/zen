@@ -15,10 +15,7 @@ use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
 
 class AbstractCompilerConfigTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function useConstructorInjection(): void
+    public function testUseConstructorInjection(): void
     {
         $config = new StubCompilerConfig([], "", "", true, false);
 
@@ -27,10 +24,7 @@ class AbstractCompilerConfigTest extends TestCase
         $this->assertEquals(true, $useConstructorInjection);
     }
 
-    /**
-     * @test
-     */
-    public function usePropertyInjection(): void
+    public function testUsePropertyInjection(): void
     {
         $config = new StubCompilerConfig([], "", "", true, false);
 
@@ -39,10 +33,7 @@ class AbstractCompilerConfigTest extends TestCase
         $this->assertEquals(false, $usePropertyInjection);
     }
 
-    /**
-     * @test
-     */
-    public function getContainerHash(): void
+    public function testGetContainerHash(): void
     {
         $config = new StubCompilerConfig([], "A\\B\\C", "D");
 
@@ -51,10 +42,7 @@ class AbstractCompilerConfigTest extends TestCase
         $this->assertEquals("A__B__C__D", $containerHash);
     }
 
-    /**
-     * @test
-     */
-    public function getFileBasedDefinitionConfig(): void
+    public function testGetFileBasedDefinitionConfig(): void
     {
         $config = new DummyCompilerConfig();
 
@@ -63,10 +51,7 @@ class AbstractCompilerConfigTest extends TestCase
         $this->assertEquals(FileBasedDefinitionConfig::disabledGlobally(), $fileBasedDefinitionConfig);
     }
 
-    /**
-     * @test
-     */
-    public function getContainerFqcn(): void
+    public function testGetContainerFqcn(): void
     {
         $config = new StubCompilerConfig(
             [],
@@ -79,10 +64,7 @@ class AbstractCompilerConfigTest extends TestCase
         $this->assertEquals("A\\B\\C\\Container", $containerFqcn);
     }
 
-    /**
-     * @test
-     */
-    public function getEntryPointMap(): void
+    public function testGetEntryPointMap(): void
     {
         $config = new StubCompilerConfig(
             [
@@ -120,10 +102,7 @@ class AbstractCompilerConfigTest extends TestCase
         $this->assertSame($entryPointMap1, $entryPointMap2);
     }
 
-    /**
-     * @test
-     */
-    public function getDefinitionHints(): void
+    public function testGetDefinitionHints(): void
     {
         $config = new StubCompilerConfig(
             [

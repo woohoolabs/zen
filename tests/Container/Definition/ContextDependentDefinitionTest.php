@@ -23,10 +23,7 @@ use function substr;
 
 class ContextDependentDefinitionTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getId(): void
+    public function testGetId(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -43,10 +40,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertEquals("X\\E", $id);
     }
 
-    /**
-     * @test
-     */
-    public function idIsMissing(): void
+    public function testIdIsMissing(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -61,10 +55,7 @@ class ContextDependentDefinitionTest extends TestCase
         $definition->getId("X\\D");
     }
 
-    /**
-     * @test
-     */
-    public function getHash(): void
+    public function testGetHash(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -81,10 +72,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertEquals("X__E", $hash);
     }
 
-    /**
-     * @test
-     */
-    public function isSingleton(): void
+    public function testIsSingleton(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -101,10 +89,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertFalse($scope);
     }
 
-    /**
-     * @test
-     */
-    public function isSingletonWithoutDefaultWhenNoParent(): void
+    public function testIsSingletonWithoutDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -113,10 +98,7 @@ class ContextDependentDefinitionTest extends TestCase
         $definition->isSingleton();
     }
 
-    /**
-     * @test
-     */
-    public function isSingletonWithDefaultWhenNoParent(): void
+    public function testIsSingletonWithDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", ClassDefinition::singleton("X\\A"), []);
 
@@ -125,10 +107,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function isSingletonWithDefaultWhenParentNotExists(): void
+    public function testIsSingletonWithDefaultWhenParentNotExists(): void
     {
         $definition = new ContextDependentDefinition("", ClassDefinition::singleton("X\\A"), []);
 
@@ -137,10 +116,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function isSingletonWhenParentExists(): void
+    public function testIsSingletonWhenParentExists(): void
     {
         $definition = new ContextDependentDefinition(
             "",
@@ -155,10 +131,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isSingleton);
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPointWithoutDefaultWhenNoParent(): void
+    public function testIsEntryPointWithoutDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -167,10 +140,7 @@ class ContextDependentDefinitionTest extends TestCase
         $definition->isEntryPoint();
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPointWithDefaultWhenNoParent(): void
+    public function testIsEntryPointWithDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", ClassDefinition::singleton("X\\A", true), []);
 
@@ -179,10 +149,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isEntryPoint);
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPointWithDefaultWhenParentNotExists(): void
+    public function testIsEntryPointWithDefaultWhenParentNotExists(): void
     {
         $definition = new ContextDependentDefinition("", ClassDefinition::singleton("X\\A", true), []);
 
@@ -191,10 +158,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isEntryPoint);
     }
 
-    /**
-     * @test
-     */
-    public function isEntryPointWhenParentExists(): void
+    public function testIsEntryPointWhenParentExists(): void
     {
         $definition = new ContextDependentDefinition(
             "",
@@ -209,10 +173,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isEntryPoint);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedWithoutDefaultWhenNoParent(): void
+    public function testIsFileBasedWithoutDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -221,10 +182,7 @@ class ContextDependentDefinitionTest extends TestCase
         $definition->isFileBased();
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedWithDefaultWhenNoParent(): void
+    public function testIsFileBasedWithDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", ClassDefinition::singleton("X\\A", false, true), []);
 
@@ -233,10 +191,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isFileBased);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedWithDefaultWhenParentNotExists(): void
+    public function testIsFileBasedWithDefaultWhenParentNotExists(): void
     {
         $definition = new ContextDependentDefinition("", ClassDefinition::singleton("X\\A", false, true), []);
 
@@ -245,10 +200,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isFileBased);
     }
 
-    /**
-     * @test
-     */
-    public function isFileBasedWhenParentExists(): void
+    public function testIsFileBasedWhenParentExists(): void
     {
         $definition = new ContextDependentDefinition(
             "",
@@ -263,10 +215,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertTrue($isFileBased);
     }
 
-    /**
-     * @test
-     */
-    public function increaseReferenceCountWithoutDefaultWhenParentNotExists(): void
+    public function testIncreaseReferenceCountWithoutDefaultWhenParentNotExists(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -275,10 +224,7 @@ class ContextDependentDefinitionTest extends TestCase
         $definition->increaseReferenceCount("", true);
     }
 
-    /**
-     * @test
-     */
-    public function increaseReferenceCountWithDefaultWhenNoParent(): void
+    public function testIncreaseReferenceCountWithDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition(
             "",
@@ -293,10 +239,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertFalse($definition->isSingletonCheckEliminable(""));
     }
 
-    /**
-     * @test
-     */
-    public function increaseReferenceCountWithDefaultWhenParentNotExists(): void
+    public function testIncreaseReferenceCountWithDefaultWhenParentNotExists(): void
     {
         $definition = new ContextDependentDefinition(
             "",
@@ -311,10 +254,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertFalse($definition->isSingletonCheckEliminable(""));
     }
 
-    /**
-     * @test
-     */
-    public function increaseReferenceCountWhenParentExists(): void
+    public function testIncreaseReferenceCountWhenParentExists(): void
     {
         $definition = new ContextDependentDefinition(
             "",
@@ -331,10 +271,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertFalse($definition->isSingletonCheckEliminable("X\\A"));
     }
 
-    /**
-     * @test
-     */
-    public function needsDependencyResolution(): void
+    public function testNeedsDependencyResolution(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -343,10 +280,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertFalse($needsDependencyResolution);
     }
 
-    /**
-     * @test
-     */
-    public function resolveDependencies(): void
+    public function testResolveDependencies(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -355,22 +289,16 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertSame($definition, $result);
     }
 
-    /**
-     * @test
-     */
-    public function getClassDependencies(): void
+    public function testGetClassDependencies(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
         $classDependencies = $definition->getClassDependencies();
 
-        $this->assertEmpty($classDependencies);
+        $this->assertSame([], $classDependencies);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWithoutDefaultWhenNoParent(): void
+    public function testInstantiateWithoutDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -379,10 +307,7 @@ class ContextDependentDefinitionTest extends TestCase
         $definition->instantiate($this->createDefinitionInstantiation([]), "");
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenDefault(): void
+    public function testInstantiateWhenDefault(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -402,10 +327,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertInstanceOf(ConstructorD::class, $object);
     }
 
-    /**
-     * @test
-     */
-    public function instantiateWhenNotDefault(): void
+    public function testInstantiateWhenNotDefault(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -427,10 +349,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertInstanceOf(ConstructorD::class, $object);
     }
 
-    /**
-     * @test
-     */
-    public function compileWithoutDefaultWhenNoParent(): void
+    public function testCompileWithoutDefaultWhenNoParent(): void
     {
         $definition = new ContextDependentDefinition("", null, []);
 
@@ -447,10 +366,7 @@ class ContextDependentDefinitionTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function compileWithDefaultWhenParentNotExists(): void
+    public function testCompileWithDefaultWhenParentNotExists(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -475,10 +391,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ContextDependentDefinitionWithDefault.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenParentExists(): void
+    public function testCompileWhenParentExists(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -507,10 +420,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ContextDependentDefinitionWhenParentExists.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenIndented(): void
+    public function testCompileWhenIndented(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -535,10 +445,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertEquals($this->getDefinitionSourceCode("ContextDependentDefinitionWhenIndented.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenInlined(): void
+    public function testCompileWhenInlined(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",
@@ -563,10 +470,7 @@ class ContextDependentDefinitionTest extends TestCase
         $this->assertEquals($this->getInlinedDefinitionSourceCode("ContextDependentDefinitionWhenInlined.php"), $compiledDefinition);
     }
 
-    /**
-     * @test
-     */
-    public function compileWhenFileBased(): void
+    public function testCompileWhenFileBased(): void
     {
         $definition = new ContextDependentDefinition(
             "X\\A",

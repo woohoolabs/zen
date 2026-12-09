@@ -19,70 +19,49 @@ use function dirname;
 
 class FileSystemUtilTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getRelativeFilenameWhenNotFound(): void
+    public function testGetRelativeFilenameWhenNotFound(): void
     {
         $filename = FileSystemUtil::getRelativeFilenameForClass("", "InexistentClass");
 
         $this->assertEquals("", $filename);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeFilenameWhenInternalClass(): void
+    public function testGetRelativeFilenameWhenInternalClass(): void
     {
         $filename = FileSystemUtil::getRelativeFilenameForClass("", stdClass::class);
 
         $this->assertEquals("", $filename);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeFilenameWithoutTrailingSlash(): void
+    public function testGetRelativeFilenameWithoutTrailingSlash(): void
     {
         $filename = FileSystemUtil::getRelativeFilenameForClass(dirname(__DIR__) . "/Fixture/DependencyGraph/EntryPoint", EntryPointA::class);
 
         $this->assertEquals("EntryPointA.php", $filename);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeFilenameWithTrailingSlash(): void
+    public function testGetRelativeFilenameWithTrailingSlash(): void
     {
         $filename = FileSystemUtil::getRelativeFilenameForClass(dirname(__DIR__) . "/Fixture/DependencyGraph/EntryPoint/", EntryPointA::class);
 
         $this->assertEquals("EntryPointA.php", $filename);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeFilenameWhenInSubdirectory(): void
+    public function testGetRelativeFilenameWhenInSubdirectory(): void
     {
         $filename = FileSystemUtil::getRelativeFilenameForClass(dirname(__DIR__) . "/Fixture/DependencyGraph/", EntryPointA::class);
 
         $this->assertEquals("EntryPoint/EntryPointA.php", $filename);
     }
 
-    /**
-     * @test
-     */
-    public function getRelativeFilenameWhenOutOfRootDirectory(): void
+    public function testGetRelativeFilenameWhenOutOfRootDirectory(): void
     {
         $filename = FileSystemUtil::getRelativeFilenameForClass(dirname(__DIR__) . "/Fixture/DependencyGraph/Mixed", EntryPointA::class);
 
         $this->assertEquals(dirname(__DIR__) . "/Fixture/DependencyGraph/EntryPoint/EntryPointA.php", $filename);
     }
 
-    /**
-     * @test
-     */
-    public function getClassesInPathWhenCOnlyConcreteClasses(): void
+    public function testGetClassesInPathWhenCOnlyConcreteClasses(): void
     {
         $classes = FileSystemUtil::getClassesInPath(dirname(__DIR__) . "/Fixture/DependencyGraph/EntryPoint", true);
 
@@ -99,10 +78,7 @@ class FileSystemUtilTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getClassesInPathWhenAllClasses(): void
+    public function testGetClassesInPathWhenAllClasses(): void
     {
         $classes = FileSystemUtil::getClassesInPath(dirname(__DIR__) . "/Fixture/DependencyGraph/EntryPoint", false);
 
