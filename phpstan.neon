@@ -11,9 +11,6 @@ parameters:
         -
             message: '#^Unreachable statement - code above always terminates\.$#'
             path: src/Config/AbstractContainerConfig.php
-        -
-            message: '#^Property WoohooLabs\\Zen\\Container\\ContainerDependencyResolver::\$excludedFileBasedDefinitions \(array\<string\>\) does not accept array\<string, int\>\.$#'
-            path: src/Container/ContainerDependencyResolver.php
 
 includes:
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon

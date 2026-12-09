@@ -17,11 +17,10 @@ use function is_scalar;
 
 class DefinitionHint extends AbstractHint implements DefinitionHintInterface
 {
-    private string $className;
     /** @var array<string, string|int|float|bool|array<mixed, mixed>|null> */
-    private array $parameters;
+    private array $parameters = [];
     /** @var array<string, string|int|float|bool|array<mixed, mixed>|null> */
-    private array $properties;
+    private array $properties = [];
 
     public static function singleton(string $className): DefinitionHint
     {
@@ -33,18 +32,17 @@ class DefinitionHint extends AbstractHint implements DefinitionHintInterface
         return new self($className, "prototype");
     }
 
-    public function __construct(string $className, string $scope = "singleton")
-    {
+    public function __construct(
+        private readonly string $className,
+        string $scope = "singleton"
+    ) {
         parent::__construct($scope);
-        $this->className = $className;
-        $this->parameters = [];
-        $this->properties = [];
     }
 
     /**
      * @param string|int|float|bool|array<mixed, mixed>|null $value
      */
-    public function setParameter(string $name, $value): DefinitionHint
+    public function setParameter(string $name, mixed $value): DefinitionHint
     {
         if (is_scalar($value) === false && is_array($value) === false) {
             throw new ContainerException("Constructor parameter $name of $this->className must be a scalar or an array!");
@@ -58,7 +56,7 @@ class DefinitionHint extends AbstractHint implements DefinitionHintInterface
     /**
      * @param string|int|float|bool|array<mixed, mixed>|null $value
      */
-    public function setProperty(string $name, $value): DefinitionHint
+    public function setProperty(string $name, mixed $value): DefinitionHint
     {
         if (is_scalar($value) === false && is_array($value) === false) {
             throw new ContainerException("Property '$this->className::\$$name' must be a scalar or an array!");

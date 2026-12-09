@@ -8,7 +8,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Container\ClassC;
 
 class EntrypointB
 {
-    #[Inject]
     /** @var ClassC */
+    #[Inject]
     private $c;
 }

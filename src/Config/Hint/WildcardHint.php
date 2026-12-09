@@ -13,10 +13,6 @@ use function str_replace;
 
 class WildcardHint extends AbstractHint implements WildcardHintInterface
 {
-    private string $sourcePath;
-    private string $sourcePattern;
-    private string $targetPattern;
-
     public static function singleton(string $sourcePath, string $sourcePattern, string $targetPattern): WildcardHint
     {
         return new self($sourcePath, $sourcePattern, $targetPattern, "singleton");
@@ -27,12 +23,13 @@ class WildcardHint extends AbstractHint implements WildcardHintInterface
         return new self($sourcePath, $sourcePattern, $targetPattern, "prototype");
     }
 
-    public function __construct(string $sourcePath, string $sourcePattern, string $targetPattern, string $scope = "singleton")
-    {
+    public function __construct(
+        private readonly string $sourcePath,
+        private readonly string $sourcePattern,
+        private readonly string $targetPattern,
+        string $scope = "singleton"
+    ) {
         parent::__construct($scope);
-        $this->sourcePath = $sourcePath;
-        $this->sourcePattern = $sourcePattern;
-        $this->targetPattern = $targetPattern;
     }
 
     /**

@@ -15,29 +15,23 @@ use function str_replace;
 
 abstract class AbstractDefinition implements DefinitionInterface
 {
-    protected string $id;
     protected string $hash;
     protected bool $singleton;
-    private bool $entryPoint;
-    private bool $fileBased;
-    private int $singletonReferenceCount;
-    private int $prototypeReferenceCount;
+    private readonly bool $entryPoint;
+    private readonly bool $fileBased;
 
     public function __construct(
-        string $id,
+        protected string $id,
         bool $isSingleton,
         bool $isEntryPoint,
         bool $isFileBased,
-        int $singletonReferenceCount,
-        int $prototypeReferenceCount
+        private int $singletonReferenceCount,
+        private int $prototypeReferenceCount
     ) {
-        $this->id = $id;
         $this->hash = $this->hash($id);
         $this->singleton = $isSingleton;
         $this->entryPoint = $isEntryPoint;
         $this->fileBased = $isFileBased;
-        $this->singletonReferenceCount = $singletonReferenceCount;
-        $this->prototypeReferenceCount = $prototypeReferenceCount;
     }
 
     public function getId(string $parentId = ""): string
@@ -184,7 +178,7 @@ abstract class AbstractDefinition implements DefinitionInterface
     {
         try {
             $class = new ReflectionClass($id);
-        } catch (ReflectionException $exception) {
+        } catch (ReflectionException) {
             return;
         }
 

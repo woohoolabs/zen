@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Zen\Tests\Container;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Zen\Config\Preload\ClassPreload;
 use WoohooLabs\Zen\Config\Preload\PreloadConfig;
@@ -19,6 +20,10 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorB;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorC;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorD;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionConstructor;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionParameter;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionProperty;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionReturnType;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadB;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadC;
@@ -29,7 +34,10 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadG;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadH;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadI;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\PreloadJ;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\AInterface;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\BInterface;
 
+use function array_keys;
 use function dirname;
 
 class PreloadDependencyResolverTest extends TestCase
@@ -41,6 +49,18 @@ class PreloadDependencyResolverTest extends TestCase
         $preloads = $dependencyResolver->resolvePreloads();
 
         $this->assertSame([], $preloads);
+    }
+
+    public function testResolvePreloadsSkipsMissingClasses(): void
+    {
+        $dependencyResolver = $this->createDependencyResolver(
+            [
+                new ClassPreload("InexistentClass"),
+                new ClassPreload(PreloadI::class),
+            ]
+        );
+
+        $this->assertSame([PreloadI::class], array_keys($dependencyResolver->resolvePreloads()));
     }
 
     public function testResolvePreloadsWhenOnlyConstructor(): void
@@ -131,6 +151,19 @@ class PreloadDependencyResolverTest extends TestCase
             ],
             $preloads
         );
+    }
+
+    #[TestWith([IntersectionConstructor::class])]
+    #[TestWith([IntersectionProperty::class])]
+    #[TestWith([IntersectionParameter::class])]
+    #[TestWith([IntersectionReturnType::class])]
+    public function testResolvePreloadsWhenIntersectionType(string $className): void
+    {
+        $dependencyResolver = $this->createDependencyResolver([new ClassPreload($className)]);
+
+        $preloads = $dependencyResolver->resolvePreloads();
+
+        $this->assertEqualsCanonicalizing([$className, AInterface::class, BInterface::class], array_keys($preloads));
     }
 
     /**

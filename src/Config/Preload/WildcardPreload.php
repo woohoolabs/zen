@@ -10,18 +10,18 @@ use function rtrim;
 
 class WildcardPreload extends AbstractPreload
 {
-    private string $directoryName;
-    private bool $onlyConcreteClasses;
+    private readonly string $directoryName;
 
     public static function create(string $directoryName, bool $onlyConcreteClasses = false): WildcardPreload
     {
         return new WildcardPreload($directoryName, $onlyConcreteClasses);
     }
 
-    public function __construct(string $directoryName, bool $onlyConcreteClasses = false)
-    {
+    public function __construct(
+        string $directoryName,
+        private readonly bool $onlyConcreteClasses = false
+    ) {
         $this->directoryName = rtrim($directoryName, "\\/");
-        $this->onlyConcreteClasses = $onlyConcreteClasses;
     }
 
     /**

@@ -486,9 +486,9 @@ PHP files and loading them into shared memory when PHP starts up using a dedicat
 
 According to an [initial benchmark](https://github.com/composer/composer/issues/7777#issuecomment-440268416), the best speedup
 can be achieved by only preloading the "hot" files: those ones which are used the most often. Another gotcha is that in order
-for preload to work, every class dependency (parent classes, interfaces, traits, property types, parameter types and return types)
-of a preloaded file must also be preloaded. It means, someone has to resolve these dependencies. And that's something
-Zen can definitely do!
+for preload to work, every class dependency of a preloaded file must also be preloaded. Zen follows parent classes,
+interfaces, traits, and the types declared on properties, parameters and return values. For both union types (`A|B`)
+and intersection types (`A&B`), Zen includes both `A` and `B` in the preload file.
 
 If you want to create a preload file, first, configure your [Compiler Configuration](#configuring-the-compiler) by adding
 the following method:

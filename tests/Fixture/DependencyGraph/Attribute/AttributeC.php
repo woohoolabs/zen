@@ -7,12 +7,12 @@ use WoohooLabs\Zen\Attribute\Inject;
 
 class AttributeC
 {
-    #[Inject]
     /** @var AttributeE */
+    #[Inject]
     private $e1;
 
-    #[Inject]
     /** @var AttributeE */
+    #[Inject]
     protected $e2;
 
     public function getE1(): AttributeE

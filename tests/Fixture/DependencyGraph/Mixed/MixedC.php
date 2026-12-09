@@ -8,7 +8,7 @@ use WoohooLabs\Zen\Attribute\Inject;
 
 class MixedC
 {
-    #[Inject]
     /** @var MixedB */
+    #[Inject]
     private $b;
 }

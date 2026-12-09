@@ -10,20 +10,19 @@ use function trim;
 
 class Psr4NamespaceEntryPoint extends AbstractEntryPoint
 {
-    private string $namespace;
-    private bool $recursive;
-    private bool $onlyInstantiable;
+    private readonly string $namespace;
 
     public static function create(string $namespace, bool $recursive = true, bool $onlyInstantiable = true): Psr4NamespaceEntryPoint
     {
         return new Psr4NamespaceEntryPoint($namespace, $recursive, $onlyInstantiable);
     }
 
-    public function __construct(string $namespace, bool $recursive = true, bool $onlyInstantiable = true)
-    {
+    public function __construct(
+        string $namespace,
+        private readonly bool $recursive = true,
+        private readonly bool $onlyInstantiable = true
+    ) {
         $this->namespace = trim($namespace, "\\");
-        $this->recursive = $recursive;
-        $this->onlyInstantiable = $onlyInstantiable;
     }
 
     /**

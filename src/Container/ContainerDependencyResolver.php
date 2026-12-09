@@ -28,25 +28,24 @@ use function implode;
 
 final class ContainerDependencyResolver
 {
-    private PhpDocReader $typeHintReader;
-    private AbstractCompilerConfig $compilerConfig;
-    private bool $useConstructorInjection;
-    private bool $usePropertyInjection;
+    private readonly PhpDocReader $typeHintReader;
+    private readonly bool $useConstructorInjection;
+    private readonly bool $usePropertyInjection;
     /** @var EntryPointInterface[] */
-    private array $entryPoints;
+    private readonly array $entryPoints;
     /** @var DefinitionHintInterface[] */
-    private array $definitionHints;
+    private readonly array $definitionHints;
     /** @var DefinitionInterface[] */
     private array $definitions;
-    private FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig;
-    /** @var string[] */
-    private array $excludedFileBasedDefinitions;
+    private readonly FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig;
+    /** @var array<string, int> */
+    private readonly array $excludedFileBasedDefinitions;
 
-    public function __construct(AbstractCompilerConfig $compilerConfig)
-    {
+    public function __construct(
+        private readonly AbstractCompilerConfig $compilerConfig
+    ) {
         $this->typeHintReader = new PhpDocReader();
 
-        $this->compilerConfig = $compilerConfig;
         $this->useConstructorInjection = $compilerConfig->useConstructorInjection();
         $this->usePropertyInjection = $compilerConfig->usePropertyInjection();
         $this->entryPoints = $compilerConfig->getEntryPointMap();
@@ -156,7 +155,7 @@ final class ContainerDependencyResolver
     ): void {
         try {
             $reflectionClass = new ReflectionClass($id);
-        } catch (ReflectionException $e) {
+        } catch (ReflectionException) {
             throw new ContainerException("Cannot inject class: " . $id);
         }
 

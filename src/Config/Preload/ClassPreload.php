@@ -6,16 +6,14 @@ namespace WoohooLabs\Zen\Config\Preload;
 
 class ClassPreload extends AbstractPreload
 {
-    private string $className;
-
     public static function create(string $className): ClassPreload
     {
         return new ClassPreload($className);
     }
 
-    public function __construct(string $className)
-    {
-        $this->className = $className;
+    public function __construct(
+        private readonly string $className
+    ) {
     }
 
     /**

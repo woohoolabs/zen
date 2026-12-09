@@ -10,18 +10,18 @@ use function rtrim;
 
 class WildcardEntryPoint extends AbstractEntryPoint
 {
-    private string $directoryName;
-    private bool $onlyConcreteClasses;
+    private readonly string $directoryName;
 
     public static function create(string $directoryName, bool $onlyConcreteClasses = true): WildcardEntryPoint
     {
         return new WildcardEntryPoint($directoryName, $onlyConcreteClasses);
     }
 
-    public function __construct(string $directoryName, bool $onlyConcreteClasses = true)
-    {
+    public function __construct(
+        string $directoryName,
+        private readonly bool $onlyConcreteClasses = true
+    ) {
         $this->directoryName = rtrim($directoryName, "\\/");
-        $this->onlyConcreteClasses = $onlyConcreteClasses;
     }
 
     /**

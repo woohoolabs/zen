@@ -42,11 +42,7 @@ class SelfDefinition extends AbstractDefinition
         return [];
     }
 
-    /**
-     * @param DefinitionInstantiation $instantiation
-     * @param string $parentId
-     */
-    public function instantiate($instantiation, $parentId): mixed
+    public function instantiate(DefinitionInstantiation $instantiation, string $parentId): mixed
     {
         return $instantiation->container;
     }

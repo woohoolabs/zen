@@ -16,8 +16,8 @@ use function array_merge;
 
 class RuntimeContainer implements ContainerInterface
 {
-    private ContainerDependencyResolver $dependencyResolver;
-    private DefinitionInstantiation $instantiation;
+    private readonly ContainerDependencyResolver $dependencyResolver;
+    private readonly DefinitionInstantiation $instantiation;
 
     public function __construct(AbstractCompilerConfig $compilerConfig)
     {
@@ -33,7 +33,7 @@ class RuntimeContainer implements ContainerInterface
 
         try {
             $this->resolve($id);
-        } catch (NotFoundException $exception) {
+        } catch (NotFoundException) {
             return false;
         }
 

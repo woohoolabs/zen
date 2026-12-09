@@ -34,11 +34,7 @@ interface DefinitionInterface
      */
     public function getClassDependencies(): array;
 
-    /**
-     * @param DefinitionInstantiation $instantiation
-     * @param string $parentId
-     */
-    public function instantiate($instantiation, $parentId): mixed;
+    public function instantiate(DefinitionInstantiation $instantiation, string $parentId): mixed;
 
     /**
      * @param string[] $preloadedClasses
