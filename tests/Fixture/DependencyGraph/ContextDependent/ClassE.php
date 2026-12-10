@@ -6,7 +6,8 @@ namespace WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent;
 
 class ClassE
 {
-    public function __construct(InterfaceA $a)
-    {
+    public function __construct(
+        public readonly InterfaceA $a
+    ) {
     }
 }

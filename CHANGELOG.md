@@ -17,6 +17,8 @@ REMOVED:
 
 FIXED:
 
+- Preserve constructor arguments, property overrides and scopes when resolving context-dependent definitions.
+
 ## 3.1.1 - 2024-08-03
 
 CHANGED:

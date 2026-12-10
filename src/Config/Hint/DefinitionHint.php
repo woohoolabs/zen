@@ -79,16 +79,7 @@ class DefinitionHint extends AbstractHint implements DefinitionHintInterface
         $isEntryPoint = array_key_exists($id, $entryPoints);
 
         if ($this->className === $id) {
-            return [
-                $id => new ClassDefinition(
-                    $this->className,
-                    $this->singleton,
-                    $isEntryPoint,
-                    $isFileBased,
-                    $this->parameters,
-                    $this->properties
-                ),
-            ];
+            return [$id => $this->createClassDefinition($isEntryPoint, $isFileBased)];
         }
 
         $result = [
@@ -110,17 +101,23 @@ class DefinitionHint extends AbstractHint implements DefinitionHintInterface
             return array_merge($result, $definitions);
         }
 
-        $classDefinition = new ClassDefinition(
+        $classDefinition = $this->createClassDefinition(array_key_exists($this->className, $entryPoints), $isFileBased);
+        $result[$this->className] = $classDefinition->increaseReferenceCount($id, $this->singleton);
+
+        return $result;
+    }
+
+    /** @internal */
+    public function createClassDefinition(bool $isEntryPoint, bool $isFileBased): ClassDefinition
+    {
+        return new ClassDefinition(
             $this->className,
             $this->singleton,
-            array_key_exists($this->className, $entryPoints),
+            $isEntryPoint,
             $isFileBased,
             $this->parameters,
             $this->properties
         );
-        $result[$this->className] = $classDefinition->increaseReferenceCount($id, $this->singleton);
-
-        return $result;
     }
 
     /**

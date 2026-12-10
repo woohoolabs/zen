@@ -103,6 +103,19 @@ class ContextDependentDefinition implements DefinitionInterface
         return $this->getDefinition($parentId)->compile($compilation, $parentId, $indentationLevel, $inline, $preloadedClasses);
     }
 
+    /**
+     * @internal
+     *
+     * @return iterable<DefinitionInterface>
+     */
+    public function getDefinitions(): iterable
+    {
+        if ($this->defaultDefinition !== null) {
+            yield $this->defaultDefinition;
+        }
+        yield from $this->definitions;
+    }
+
     private function getDefinition(string $parentId): DefinitionInterface
     {
         if (array_key_exists($parentId, $this->definitions)) {

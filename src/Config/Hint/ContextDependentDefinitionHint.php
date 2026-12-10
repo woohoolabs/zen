@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace WoohooLabs\Zen\Config\Hint;
 
 use WoohooLabs\Zen\Config\EntryPoint\EntryPointInterface;
-use WoohooLabs\Zen\Container\Definition\ClassDefinition;
 use WoohooLabs\Zen\Container\Definition\ContextDependentDefinition;
 use WoohooLabs\Zen\Container\Definition\DefinitionInterface;
 
 use function array_key_exists;
-use function array_merge;
 use function is_string;
+use function spl_object_id;
 
 class ContextDependentDefinitionHint implements DefinitionHintInterface
 {
@@ -65,45 +64,21 @@ class ContextDependentDefinitionHint implements DefinitionHintInterface
     {
         $isEntryPoint = array_key_exists($id, $entryPoints);
 
-        $defaultDefinition = null;
-        if ($this->defaultDefinitionHint !== null) {
-            $defaultDefinition = new ClassDefinition(
-                $this->defaultDefinitionHint->getClassName(),
-                $this->defaultDefinitionHint->isSingleton(),
-                $isEntryPoint,
-                $isFileBased
-            );
-        }
-
-        $definitions = [];
-        foreach ($this->definitionHints as $parentId => $definitionHint) {
-            $definitions[$parentId] = new ClassDefinition(
-                $definitionHint->getClassName(),
-                $definitionHint->isSingleton(),
-                $isEntryPoint,
-                $isFileBased
-            );
-        }
-
-        $result = [
-            $id => new ContextDependentDefinition($id, $defaultDefinition, $definitions),
-        ];
-
+        $classes = [];
+        $defaultDefinition = $this->defaultDefinitionHint?->createClassDefinition($isEntryPoint, $isFileBased);
         if ($defaultDefinition !== null) {
-            $result[$defaultDefinition->getClassName()] = $defaultDefinition;
+            $classes[$defaultDefinition->getClassName()] = $defaultDefinition;
         }
 
-        $definitionHintDefinitions = [];
-        foreach ($this->definitionHints as $definitionHint) {
-            $definitionHintDefinitions[] = $definitionHint->toDefinitions(
-                $entryPoints,
-                $definitionHints,
-                $definitionHint->getClassName(),
-                $isFileBased
-            );
+        // Two contexts may configure the same class with different scopes or arguments.
+        $definitions = [];
+        $byHint = [];
+        foreach ($this->definitionHints as $parentId => $hint) {
+            $definitions[$parentId] = $byHint[spl_object_id($hint)] ??= $hint->createClassDefinition($isEntryPoint, $isFileBased);
+            $classes[$hint->getClassName()] ??= $definitions[$parentId];
         }
 
-        return array_merge($result, ...$definitionHintDefinitions);
+        return [$id => new ContextDependentDefinition($id, $defaultDefinition, $definitions)] + $classes;
     }
 
     private function createDefinitionHint(DefinitionHint|string|null $definitionHint): ?DefinitionHint

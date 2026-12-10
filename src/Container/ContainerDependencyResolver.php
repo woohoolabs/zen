@@ -15,6 +15,7 @@ use WoohooLabs\Zen\Config\EntryPoint\EntryPointInterface;
 use WoohooLabs\Zen\Config\FileBasedDefinition\FileBasedDefinitionConfigInterface;
 use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
 use WoohooLabs\Zen\Container\Definition\ClassDefinition;
+use WoohooLabs\Zen\Container\Definition\ContextDependentDefinition;
 use WoohooLabs\Zen\Container\Definition\DefinitionInterface;
 use WoohooLabs\Zen\Container\Definition\ReferenceDefinition;
 use WoohooLabs\Zen\Container\Definition\SelfDefinition;
@@ -89,10 +90,6 @@ final class ContainerDependencyResolver
     private function resolve(string $id, string $parentId, EntryPointInterface $parentEntryPoint, bool $runtime): void
     {
         if (array_key_exists($id, $this->definitions)) {
-            if ($this->definitions[$id]->needsDependencyResolution()) {
-                $this->resolveDependencies($id, $parentId, $parentEntryPoint, $runtime);
-            }
-
             return;
         }
 
@@ -107,10 +104,15 @@ final class ContainerDependencyResolver
             );
 
             foreach ($definitions as $definitionId => $definition) {
-                /** @var DefinitionInterface $definition */
                 if (array_key_exists($definitionId, $this->definitions) === false) {
                     $this->definitions[$definitionId] = $definition;
-                    $this->resolve($definitionId, $parentId, $parentEntryPoint, $runtime);
+                    if ($definition instanceof ContextDependentDefinition) {
+                        foreach ($definition->getDefinitions() as $context) {
+                            $this->resolveDependencies($context, $parentId, $parentEntryPoint, $runtime);
+                        }
+                    } else {
+                        $this->resolveDependencies($definition, $parentId, $parentEntryPoint, $runtime);
+                    }
                 }
             }
 
@@ -118,15 +120,17 @@ final class ContainerDependencyResolver
         }
 
         $this->definitions[$id] = new ClassDefinition($id, true, array_key_exists($id, $this->entryPoints), $isFileBased);
-        $this->resolveDependencies($id, $parentId, $parentEntryPoint, $runtime);
+        $this->resolveDependencies($this->definitions[$id], $parentId, $parentEntryPoint, $runtime);
     }
 
     /**
      * @throws ContainerException
      */
-    private function resolveDependencies(string $id, string $parentId, EntryPointInterface $parentEntryPoint, bool $runtime): void
+    private function resolveDependencies(DefinitionInterface $definition, string $parentId, EntryPointInterface $parentEntryPoint, bool $runtime): void
     {
-        $definition = $this->definitions[$id];
+        if (!$definition->needsDependencyResolution()) {
+            return;
+        }
 
         $definition->resolveDependencies();
 
@@ -134,6 +138,7 @@ final class ContainerDependencyResolver
             return;
         }
 
+        $id = $definition->getClassName();
         if ($this->useConstructorInjection) {
             $this->resolveConstructorArguments($id, $parentId, $definition, $parentEntryPoint, $runtime);
         }
