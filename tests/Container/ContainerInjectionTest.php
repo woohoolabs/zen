@@ -23,6 +23,7 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 use WoohooLabs\Zen\RuntimeContainer;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
 use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\DefaultConsumer;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\VariadicConsumer;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassD;
@@ -89,6 +90,30 @@ final class ContainerInjectionTest extends TestCase
         $config = new StubCompilerConfig([new StubContainerConfig([VariadicConsumer::class])], __NAMESPACE__, "VariadicContainer");
         foreach ([new RuntimeContainer($config), $this->compile($config)] as $container) {
             self::assertSame([], $container->get(VariadicConsumer::class)->services);
+        }
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testConstructorDefaultsAreEvaluatedForEachInstance(bool $overrideVariadic): void
+    {
+        $hint = DefinitionHint::prototype(DefaultConsumer::class)
+            ->setParameter("label", "overridden");
+        if ($overrideVariadic) {
+            $hint->setParameter("tags", "example");
+        }
+        $config = new StubCompilerConfig(
+            [new StubContainerConfig([DefaultConsumer::class], [DefaultConsumer::class => $hint])],
+            __NAMESPACE__,
+            $overrideVariadic ? "VariadicDefaultContainer" : "DefaultContainer"
+        );
+
+        foreach ([new RuntimeContainer($config), $this->compile($config)] as $container) {
+            $first = $container->get(DefaultConsumer::class);
+            $second = $container->get(DefaultConsumer::class);
+            self::assertNotSame($first->service, $second->service);
+            self::assertSame("overridden", $second->label);
+            self::assertSame($overrideVariadic ? ["example"] : [], $second->tags);
         }
     }
 

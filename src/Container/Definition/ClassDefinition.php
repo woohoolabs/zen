@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace WoohooLabs\Zen\Container\Definition;
 
 use Closure;
+use ReflectionParameter;
 use WoohooLabs\Zen\Container\DefinitionCompilation;
 use WoohooLabs\Zen\Container\DefinitionInstantiation;
 
 use function array_key_exists;
 use function array_keys;
+use function is_string;
 use function var_export;
 
 class ClassDefinition extends AbstractDefinition
 {
-    /** @var array<int, array{class?: string, value?: mixed}> */
+    /** @var array<int|string, array{class?: string, value?: mixed, default?: ReflectionParameter}> */
     private array $constructorArguments = [];
     /** @var array<string, array{class?: string, value?: mixed}> */
     private array $properties = [];
@@ -113,9 +115,24 @@ class ClassDefinition extends AbstractDefinition
         return $this;
     }
 
+    public function addConstructorArgumentFromDefault(ReflectionParameter $parameter): ClassDefinition
+    {
+        $this->constructorArguments[] = ["default" => $parameter];
+
+        return $this;
+    }
+
     public function addConstructorArgumentFromOverride(string $name): ClassDefinition
     {
         $this->constructorArguments[] = ["value" => $this->overriddenConstructorParameters[$name] ?? null];
+
+        return $this;
+    }
+
+    /** @internal */
+    public function addNamedConstructorArgumentFromOverride(string $name): ClassDefinition
+    {
+        $this->constructorArguments[$name] = ["value" => $this->overriddenConstructorParameters[$name] ?? null];
 
         return $this;
     }
@@ -254,7 +271,7 @@ class ClassDefinition extends AbstractDefinition
         $constructorIndentationLevel = $indentationLevel + ($hasProperties ? 1 : 0);
         $constructorIndent = $this->indent($constructorIndentationLevel);
 
-        foreach ($this->constructorArguments as $constructorArgument) {
+        foreach ($this->constructorArguments as $key => $constructorArgument) {
             if (array_key_exists("class", $constructorArgument)) {
                 $definition = $compilation->getDefinition($constructorArgument["class"]);
 
@@ -264,8 +281,12 @@ class ClassDefinition extends AbstractDefinition
                     $constructorIndentationLevel + 1,
                     $preloadedClasses
                 ) . ",";
+            } elseif (isset($constructorArgument["default"])) {
+                $name = $constructorArgument["default"]->getName();
+                $code .= "\n{$constructorIndent}{$tab}(new \\ReflectionParameter([\\{$this->id}::class, '__construct'], '$name'))->getDefaultValue(),";
             } elseif (array_key_exists("value", $constructorArgument)) {
-                $code .= "\n{$constructorIndent}{$tab}" . $this->serializeValue($constructorArgument["value"]) . ",";
+                $name = is_string($key) ? "$key: " : "";
+                $code .= "\n{$constructorIndent}{$tab}$name" . $this->serializeValue($constructorArgument["value"]) . ",";
             }
         }
 
@@ -304,11 +325,13 @@ class ClassDefinition extends AbstractDefinition
     private function instantiateClass(DefinitionInstantiation $instantiation): object
     {
         $arguments = [];
-        foreach ($this->constructorArguments as $argument) {
+        foreach ($this->constructorArguments as $key => $argument) {
             if (array_key_exists("class", $argument)) {
-                $arguments[] = $instantiation->definitions[$argument["class"]]->instantiate($instantiation, $this->id);
+                $arguments[$key] = $instantiation->definitions[$argument["class"]]->instantiate($instantiation, $this->id);
+            } elseif (isset($argument["default"])) {
+                $arguments[$key] = $argument["default"]->getDefaultValue();
             } elseif (array_key_exists("value", $argument)) {
-                $arguments[] = $argument["value"];
+                $arguments[$key] = $argument["value"];
             }
         }
 

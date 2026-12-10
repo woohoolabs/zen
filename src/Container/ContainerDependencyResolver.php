@@ -33,6 +33,7 @@ use function array_key_exists;
 use function array_keys;
 use function class_exists;
 use function count;
+use function end;
 use function implode;
 use function is_a;
 use function reset;
@@ -189,12 +190,20 @@ final class ContainerDependencyResolver
         }
 
         $paramNames = [];
-        foreach ($constructor->getParameters() as $parameter) {
+        $omittedDefault = false;
+        $parameters = $constructor->getParameters();
+        $last = end($parameters);
+        $hasVariadicOverride = $last !== false && $last->isVariadic() && $definition->isConstructorParameterOverridden($last->getName());
+        foreach ($parameters as $parameter) {
             $paramName = $parameter->getName();
             $paramNames[] = $paramName;
 
             if ($definition->isConstructorParameterOverridden($paramName)) {
-                $definition->addConstructorArgumentFromOverride($paramName);
+                if ($omittedDefault) {
+                    $definition->addNamedConstructorArgumentFromOverride($paramName);
+                } else {
+                    $definition->addConstructorArgumentFromOverride($paramName);
+                }
                 continue;
             }
 
@@ -203,7 +212,12 @@ final class ContainerDependencyResolver
             }
 
             if ($parameter->isOptional()) {
-                $definition->addConstructorArgumentFromValue($parameter->getDefaultValue());
+                if ($hasVariadicOverride) {
+                    // A positional variadic argument needs all preceding slots filled.
+                    $definition->addConstructorArgumentFromDefault($parameter);
+                } else {
+                    $omittedDefault = true;
+                }
                 continue;
             }
 

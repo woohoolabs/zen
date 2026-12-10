@@ -63,8 +63,6 @@ class ContainerDependencyResolverTest extends TestCase
                 ConstructorA::class => ClassDefinition::singleton(ConstructorA::class, true)
                     ->addConstructorArgumentFromClass(ConstructorB::class)
                     ->addConstructorArgumentFromClass(ConstructorC::class)
-                    ->addConstructorArgumentFromValue(true)
-                    ->addConstructorArgumentFromValue(null)
                     ->resolveDependencies(),
                 ConstructorB::class => ClassDefinition::singleton(ConstructorB::class)
                     ->resolveDependencies()
@@ -94,8 +92,6 @@ class ContainerDependencyResolverTest extends TestCase
                 ConstructorA::class => ClassDefinition::singleton(ConstructorA::class, true)
                     ->addConstructorArgumentFromClass(ConstructorB::class)
                     ->addConstructorArgumentFromClass(ConstructorC::class)
-                    ->addConstructorArgumentFromValue(true)
-                    ->addConstructorArgumentFromValue(null)
                     ->resolveDependencies(),
                 ConstructorB::class => ClassDefinition::singleton(ConstructorB::class)
                     ->resolveDependencies()
