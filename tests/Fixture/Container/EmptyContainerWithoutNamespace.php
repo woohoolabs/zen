@@ -7,10 +7,7 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 
 class EmptyContainerWithoutNamespace extends AbstractCompiledContainer
 {
-    /**
-     * @param string $id
-     */
-    public function has($id): bool
+    public function has(string $id): bool
     {
         return match ($id) {
             default => false,
@@ -18,10 +15,9 @@ class EmptyContainerWithoutNamespace extends AbstractCompiledContainer
     }
 
     /**
-     * @param string $id
      * @throws NotFoundException
      */
-    public function get($id): mixed
+    public function get(string $id): mixed
     {
         return $this->publicSingletonEntries[$id] ?? match ($id) {
             default => throw new NotFoundException($id),

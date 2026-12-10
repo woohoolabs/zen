@@ -11,10 +11,6 @@ use WoohooLabs\Zen\Tests\Double\StubContainerEntry;
 
 class ContainerWithInjectedProperty extends AbstractCompiledContainer
 {
-    /**
-     * @param string $id
-     * @return bool
-     */
     public function has(string $id): bool
     {
         return match ($id) {
@@ -24,8 +20,6 @@ class ContainerWithInjectedProperty extends AbstractCompiledContainer
     }
 
     /**
-     * @param string $id
-     * @return mixed
      * @throws NotFoundException
      */
     public function get(string $id): mixed
@@ -36,7 +30,7 @@ class ContainerWithInjectedProperty extends AbstractCompiledContainer
         };
     }
 
-    public function A()
+    public function A(): bool
     {
         return true;
     }

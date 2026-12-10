@@ -8,8 +8,7 @@ use WoohooLabs\Zen\Examples\Utils\PlantUtil;
 class PlantService implements PlantServiceInterface
 {
     private PlantUtil $util;
-    /** @var string */
-    private $plantType;
+    private string $plantType;
 
     public function __construct(PlantUtil $util, string $plantType)
     {

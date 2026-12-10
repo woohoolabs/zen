@@ -1,3 +1,9 @@
+## Unreleased
+
+CHANGED:
+
+- Generated containers declare string IDs on `has()` and `get()` and a `mixed` return type on generated entry methods. Update subclasses of generated containers when recompiling (__BREAKING CHANGE__)
+
 ## 3.3.0 - 2026-12-10
 
 ADDED:

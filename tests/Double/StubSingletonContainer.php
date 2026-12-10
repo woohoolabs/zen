@@ -9,10 +9,7 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 
 class StubSingletonContainer extends AbstractCompiledContainer
 {
-    /**
-     * @param string $id
-     */
-    public function has($id): bool
+    public function has(string $id): bool
     {
         return match ($id) {
             'WoohooLabs\Zen\Tests\Double\StubContainerEntry' => true,
@@ -21,10 +18,9 @@ class StubSingletonContainer extends AbstractCompiledContainer
     }
 
     /**
-     * @param string $id
      * @throws NotFoundException
      */
-    public function get($id): mixed
+    public function get(string $id): mixed
     {
         return $this->singletonEntries[$id] ?? match ($id) {
             'WoohooLabs\Zen\Tests\Double\StubContainerEntry' => $this->singletonEntries['WoohooLabs\Zen\Tests\Double\StubContainerEntry'] = new \WoohooLabs\Zen\Tests\Double\StubContainerEntry(),

@@ -9,10 +9,7 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 
 class ContainerWithFileBasedEntryPointWhenInlinable extends AbstractCompiledContainer
 {
-    /**
-     * @param string $id
-     */
-    public function has($id): bool
+    public function has(string $id): bool
     {
         return match ($id) {
             'WoohooLabs\Zen\Tests\Double\StubSingletonDefinition' => true,
@@ -21,10 +18,9 @@ class ContainerWithFileBasedEntryPointWhenInlinable extends AbstractCompiledCont
     }
 
     /**
-     * @param string $id
      * @throws NotFoundException
      */
-    public function get($id): mixed
+    public function get(string $id): mixed
     {
         return $this->publicSingletonEntries[$id] ?? match ($id) {
             'WoohooLabs\Zen\Tests\Double\StubSingletonDefinition' => $this->singletonEntries['WoohooLabs\Zen\Tests\Double\StubSingletonDefinition'] ?? require __DIR__ . '/Definitions/WoohooLabs__Zen__Tests__Double__StubSingletonDefinition.php',

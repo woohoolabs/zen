@@ -60,10 +60,7 @@ final class ContainerCompiler
 
         // ContainerInterface::has()
 
-        $container .= "    /**\n";
-        $container .= "     * @param string \$id\n";
-        $container .= "     */\n";
-        $container .= "    public function has(\$id): bool\n";
+        $container .= "    public function has(string \$id): bool\n";
         $container .= "    {\n";
         $container .= "        return match (\$id) {\n";
 
@@ -82,10 +79,9 @@ final class ContainerCompiler
         // ContainerInterface::get()
 
         $container .= "    /**\n";
-        $container .= "     * @param string \$id\n";
         $container .= "     * @throws NotFoundException\n";
         $container .= "     */\n";
-        $container .= "    public function get(\$id): mixed\n";
+        $container .= "    public function get(string \$id): mixed\n";
         $container .= "    {\n";
         $container .= "        return \$this->publicSingletonEntries[\$id] ?? match (\$id) {\n";
 
@@ -142,7 +138,7 @@ final class ContainerCompiler
                 continue;
             }
 
-            $container .= "\n    public function " . $this->getHash($id) . "()\n    {\n";
+            $container .= "\n    public function " . $this->getHash($id) . "(): mixed\n    {\n";
             if ($definition->isFileBased()) {
                 $container .= "        return require __DIR__ . '/$fileBasedDefinitionDirectory/$filename';\n";
             } else {
