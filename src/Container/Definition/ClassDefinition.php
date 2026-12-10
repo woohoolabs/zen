@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Zen\Container\Definition;
 
-use Closure;
 use ReflectionParameter;
 use WoohooLabs\Zen\Container\DefinitionCompilation;
 use WoohooLabs\Zen\Container\DefinitionInstantiation;
+use WoohooLabs\Zen\Container\PropertyInjector;
 
 use function array_key_exists;
 use function array_keys;
+use function array_reverse;
 use function is_string;
 use function var_export;
 
@@ -18,7 +19,7 @@ class ClassDefinition extends AbstractDefinition
 {
     /** @var array<int|string, array{class?: string, value?: mixed, default?: ReflectionParameter}> */
     private array $constructorArguments = [];
-    /** @var array<string, array{class?: string, value?: mixed}> */
+    /** @var array<class-string|'', array<string, array{class?: string, value?: mixed}>> */
     private array $properties = [];
     private bool $needsDependencyResolution = true;
 
@@ -139,14 +140,32 @@ class ClassDefinition extends AbstractDefinition
 
     public function addPropertyFromClass(string $name, string $className): ClassDefinition
     {
-        $this->properties[$name] = ["class" => $className];
+        $this->properties[""][$name] = ["class" => $className];
 
         return $this;
     }
 
     public function addPropertyFromOverride(string $name): ClassDefinition
     {
-        $this->properties[$name] = ["value" => $this->overriddenProperties[$name] ?? null];
+        $this->properties[""][$name] = ["value" => $this->overriddenProperties[$name] ?? null];
+
+        return $this;
+    }
+
+    /**
+     * @internal
+     *
+     * @param class-string $declaringClass
+     */
+    public function addResolvedProperty(string $declaringClass, string $name, ?string $dependency): ClassDefinition
+    {
+        if ($declaringClass === $this->id) {
+            return $dependency === null ? $this->addPropertyFromOverride($name) : $this->addPropertyFromClass($name, $dependency);
+        }
+
+        $this->properties[$declaringClass][$name] = $dependency === null
+            ? ["value" => $this->overriddenProperties[$name] ?? null]
+            : ["class" => $dependency];
 
         return $this;
     }
@@ -215,9 +234,11 @@ class ClassDefinition extends AbstractDefinition
             }
         }
 
-        foreach ($this->properties as $property) {
-            if (array_key_exists("class", $property)) {
-                $dependencies[] = $property["class"];
+        foreach ($this->properties as $properties) {
+            foreach ($properties as $property) {
+                if (array_key_exists("class", $property)) {
+                    $dependencies[] = $property["class"];
+                }
             }
         }
 
@@ -245,7 +266,6 @@ class ClassDefinition extends AbstractDefinition
     ): string {
         $indent = $this->indent($indentationLevel);
         $tab = $this->indent(1);
-        $hasProperties = $this->properties !== [];
         $hasConstructorArguments = $this->constructorArguments !== [];
 
         $code = "";
@@ -258,9 +278,12 @@ class ClassDefinition extends AbstractDefinition
             $code .= $compilation->singletonSlot($this->id) . " = ";
         }
 
-        if ($hasProperties) {
-            $code .= "\$this->setClassProperties(\n";
-            $code .= "{$indent}{$tab}";
+        $constructorIndentationLevel = $indentationLevel;
+        foreach (array_reverse(array_keys($this->properties)) as $scope) {
+            $code .= $scope === ""
+                ? "\$this->setClassProperties(\n"
+                : "\\" . PropertyInjector::class . "::inject('$scope',\n";
+            $code .= $this->indent(++$constructorIndentationLevel);
         }
 
         $code .= "new \\" . $this->getClassName() . "(";
@@ -268,7 +291,6 @@ class ClassDefinition extends AbstractDefinition
             $code .= ")";
         }
 
-        $constructorIndentationLevel = $indentationLevel + ($hasProperties ? 1 : 0);
         $constructorIndent = $this->indent($constructorIndentationLevel);
 
         foreach ($this->constructorArguments as $key => $constructorArgument) {
@@ -294,17 +316,19 @@ class ClassDefinition extends AbstractDefinition
             $code .= "\n{$constructorIndent})";
         }
 
-        if ($hasProperties) {
+        $propertyLevel = $constructorIndentationLevel;
+        foreach ($this->properties as $properties) {
+            $indent = $this->indent(--$propertyLevel);
             $code .= ",\n";
             $code .= "{$indent}{$tab}[\n";
-            foreach ($this->properties as $propertyName => $property) {
+            foreach ($properties as $propertyName => $property) {
                 if (array_key_exists("class", $property)) {
                     $definition = $compilation->getDefinition($property["class"]);
 
                     $code .= "{$indent}{$tab}{$tab}'$propertyName' => " . $this->compileEntryReference(
                         $definition,
                         $compilation,
-                        $indentationLevel + 2,
+                        $propertyLevel + 2,
                         $preloadedClasses
                     ) . ",\n";
                 } elseif (array_key_exists("value", $property)) {
@@ -338,21 +362,16 @@ class ClassDefinition extends AbstractDefinition
         $className = $this->id;
         $object = new $className(...$arguments);
 
-        if ($this->properties !== []) {
-            $properties = $this->properties;
-            Closure::bind(
-                static function () use ($instantiation, $className, $object, $properties): void {
-                    foreach ($properties as $name => $property) {
-                        if (array_key_exists("class", $property)) {
-                            $object->$name = $instantiation->definitions[$property["class"]]->instantiate($instantiation, $className);
-                        } elseif (array_key_exists("value", $property)) {
-                            $object->$name = $property["value"];
-                        }
-                    }
-                },
-                null,
-                $object
-            )->__invoke();
+        foreach ($this->properties as $scope => $properties) {
+            $values = [];
+            foreach ($properties as $name => $property) {
+                if (array_key_exists("class", $property)) {
+                    $values[$name] = $instantiation->definitions[$property["class"]]->instantiate($instantiation, $className);
+                } elseif (array_key_exists("value", $property)) {
+                    $values[$name] = $property["value"];
+                }
+            }
+            PropertyInjector::inject($scope === "" ? $object::class : $scope, $object, $values);
         }
 
         return $object;

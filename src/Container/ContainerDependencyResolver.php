@@ -10,6 +10,7 @@ use ReflectionClass;
 use ReflectionException;
 use ReflectionIntersectionType;
 use ReflectionNamedType;
+use ReflectionProperty;
 use ReflectionType;
 use ReflectionUnionType;
 use WoohooLabs\Zen\Attribute\Inject;
@@ -260,13 +261,14 @@ final class ContainerDependencyResolver
         $class = new ReflectionClass($id);
 
         $propertyNames = [];
-        foreach ($class->getProperties() as $property) {
+        foreach ($this->getProperties($class) as $property) {
+            $declaringClass = $property->getDeclaringClass()->getName();
             $propertyName = $property->getName();
 
             $propertyNames[] = $propertyName;
 
             if ($definition->isPropertyOverridden($propertyName)) {
-                $definition->addPropertyFromOverride($propertyName);
+                $definition->addResolvedProperty($declaringClass, $propertyName, null);
                 continue;
             }
 
@@ -291,7 +293,7 @@ final class ContainerDependencyResolver
                 );
             }
 
-            $definition->addPropertyFromClass($propertyName, $propertyClass);
+            $definition->addResolvedProperty($declaringClass, $propertyName, $propertyClass);
             $this->resolve($propertyClass, $id, $parentEntryPoint, $runtime);
             $this->definitions[$propertyClass]->increaseReferenceCount($id, $definition->isSingleton($parentId));
         }
@@ -302,6 +304,18 @@ final class ContainerDependencyResolver
                 "Class $id has the following overridden properties which don't exist: " .
                 implode(", ", $invalidPropertyOverrides) . "!"
             );
+        }
+    }
+
+    /**
+     * @param ReflectionClass<object> $class
+     * @return iterable<ReflectionProperty>
+     */
+    private function getProperties(ReflectionClass $class): iterable
+    {
+        yield from $class->getProperties();
+        while (($class = $class->getParentClass()) !== false) {
+            yield from $class->getProperties(ReflectionProperty::IS_PRIVATE);
         }
     }
 

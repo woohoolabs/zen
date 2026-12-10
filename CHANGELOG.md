@@ -7,6 +7,7 @@ FIXED:
 - Pass an empty argument list for unconfigured variadic constructor parameters.
 - Let PHP evaluate omitted constructor defaults for each instance, including when a later argument is overridden.
 - Discover classes at an exact Composer PSR-4 prefix, including more specific mappings with their own directory.
+- Inject inherited properties in their declaring scope, including distinct private properties with the same name.
 
 ## 3.2.0 - 2026-12-10
 

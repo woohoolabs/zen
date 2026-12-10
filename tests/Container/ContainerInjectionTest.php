@@ -23,6 +23,9 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 use WoohooLabs\Zen\RuntimeContainer;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
 use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Attribute\AttributeD;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Attribute\AttributeE;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Attribute\ShadowedProperty;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\DefaultConsumer;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\VariadicConsumer;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassA;
@@ -114,6 +117,17 @@ final class ContainerInjectionTest extends TestCase
             self::assertNotSame($first->service, $second->service);
             self::assertSame("overridden", $second->label);
             self::assertSame($overrideVariadic ? ["example"] : [], $second->tags);
+        }
+    }
+
+    public function testShadowedPrivatePropertiesUseTheirDeclaringScopes(): void
+    {
+        $config = new StubCompilerConfig([new StubContainerConfig([ShadowedProperty::class])], __NAMESPACE__, "InheritedContainer");
+        foreach ([new RuntimeContainer($config), $this->compile($config)] as $container) {
+            $entry = $container->get(ShadowedProperty::class);
+            self::assertInstanceOf(AttributeD::class, $entry->getChildProperty());
+            self::assertInstanceOf(AttributeE::class, $entry->getE1());
+            self::assertSame($entry->getE1(), $entry->getE2());
         }
     }
 

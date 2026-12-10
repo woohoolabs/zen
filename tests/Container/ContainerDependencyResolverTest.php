@@ -129,7 +129,8 @@ class ContainerDependencyResolverTest extends TestCase
                     ->addPropertyFromClass("c", AttributeC::class)
                     ->resolveDependencies(),
                 AttributeB::class => ClassDefinition::singleton(AttributeB::class, false, false, [], ["value" => "abc"])
-                    ->addPropertyFromClass("e2", AttributeE::class)
+                    ->addResolvedProperty(AttributeC::class, "e2", AttributeE::class)
+                    ->addResolvedProperty(AttributeC::class, "e1", AttributeE::class)
                     ->addPropertyFromClass("d", AttributeD::class)
                     ->addPropertyFromOverride("value")
                     ->resolveDependencies()
@@ -141,6 +142,7 @@ class ContainerDependencyResolverTest extends TestCase
                     ->increaseReferenceCount("", true),
                 AttributeE::class => ClassDefinition::singleton(AttributeE::class)
                     ->resolveDependencies()
+                    ->increaseReferenceCount("", true)
                     ->increaseReferenceCount("", true)
                     ->increaseReferenceCount("", true)
                     ->increaseReferenceCount("", true),
