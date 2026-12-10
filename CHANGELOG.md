@@ -1,11 +1,11 @@
-## 3.2.0 - unreleased
+## 3.2.0 - 2026-12-10
 
 ADDED:
 
 - Autowire intersection types in constructor parameters and `#[Inject]` properties in both compiled and runtime containers.
   Zen uses a single matching implementation and reports missing or ambiguous bindings with a `ContainerException`.
 - Support nullable intersections such as `(A&B)|null` on PHP 8.2 and later.
-- Resolve intersection types in property, parameter and return type declarations when generating preload files.
+- Include all members of intersection types declared on properties, parameters and return values in generated preload files.
 - Test on PHP 8.5 and 8.6 with PHPUnit 13.
 
 CHANGED:
