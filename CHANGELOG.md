@@ -2,7 +2,7 @@
 
 CHANGED:
 
-- Generated containers declare string IDs on `has()` and `get()` and a `mixed` return type on generated entry methods. Update subclasses of generated containers when recompiling (__BREAKING CHANGE__)
+- Generated containers declare string IDs on `has()` and `get()` and return types on generated entry methods. Class and factory entries use their registered class or interface. Factories with a symbolic ID return `object`, and custom definitions can return `mixed`. Update subclasses of generated containers when recompiling (__BREAKING CHANGE__)
 
 ## 3.3.0 - 2026-12-10
 

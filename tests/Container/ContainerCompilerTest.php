@@ -4,17 +4,42 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Zen\Tests\Container;
 
+use ArrayIterator;
+use Iterator;
 use PHPUnit\Framework\TestCase;
+use ReflectionFunction;
+use stdClass;
 use WoohooLabs\Zen\Container\ContainerCompiler;
+use WoohooLabs\Zen\Container\Definition\ClassDefinition;
+use WoohooLabs\Zen\Container\Definition\FactoryDefinition;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
 use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
 use WoohooLabs\Zen\Tests\Double\StubSingletonDefinition;
 
+use function array_keys;
 use function dirname;
 use function file_get_contents;
 
 class ContainerCompilerTest extends TestCase
 {
+    public function testGeneratedMethodsDeclareTheirServiceTypes(): void
+    {
+        $factory = new ReflectionFunction(static fn (): ArrayIterator => new ArrayIterator());
+        $entries = [
+            stdClass::class => ClassDefinition::singleton(stdClass::class, true, singletonReferenceCount: 1),
+            Iterator::class => new FactoryDefinition(Iterator::class, $factory, true, true, false),
+            "iteratorService" => new FactoryDefinition("iteratorService", $factory, true, true, false),
+        ];
+        $entries[Iterator::class]->increaseReferenceCount("", true);
+        $entries["iteratorService"]->increaseReferenceCount("", true);
+        $config = new StubCompilerConfig([new StubContainerConfig(array_keys($entries))]);
+        $source = (new ContainerCompiler())->compile($config, $entries, [])["container"];
+
+        self::assertStringContainsString('function stdClass(): \stdClass', $source);
+        self::assertStringContainsString('function Iterator(): \Iterator', $source);
+        self::assertStringContainsString('function iteratorService(): object', $source);
+    }
+
     public function testCompileContainerWithoutNamespace(): void
     {
         $compiler = new ContainerCompiler();

@@ -12,7 +12,10 @@ use WoohooLabs\Zen\Container\Definition\ReferenceDefinition;
 
 use function array_key_exists;
 use function array_keys;
+use function class_exists;
 use function count;
+use function interface_exists;
+use function ltrim;
 use function str_replace;
 
 final class ContainerCompiler
@@ -138,7 +141,8 @@ final class ContainerCompiler
                 continue;
             }
 
-            $container .= "\n    public function " . $this->getHash($id) . "(): mixed\n    {\n";
+            $returnType = $this->getEntryReturnType($definition);
+            $container .= "\n    public function " . $this->getHash($id) . "(): $returnType\n    {\n";
             if ($definition->isFileBased()) {
                 $container .= "        return require __DIR__ . '/$fileBasedDefinitionDirectory/$filename';\n";
             } else {
@@ -153,6 +157,20 @@ final class ContainerCompiler
             "container" => $container,
             "definitions" => $definitionFiles,
         ];
+    }
+
+    private function getEntryReturnType(DefinitionInterface $definition): string
+    {
+        if ($definition::class === ClassDefinition::class) {
+            return "\\" . ltrim($definition->getClassName(), "\\");
+        }
+
+        if ($definition instanceof FactoryDefinition) {
+            $id = $definition->getClassName();
+            return class_exists($id) || interface_exists($id) ? "\\" . ltrim($id, "\\") : "object";
+        }
+
+        return "mixed";
     }
 
     private function getHash(string $id): string
