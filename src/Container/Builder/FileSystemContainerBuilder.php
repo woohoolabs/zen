@@ -26,15 +26,11 @@ use const DIRECTORY_SEPARATOR;
 
 class FileSystemContainerBuilder implements ContainerBuilderInterface
 {
-    protected AbstractCompilerConfig $compilerConfig;
-    private string $containerPath;
-    private string $preloadFilePath;
-
-    public function __construct(AbstractCompilerConfig $compilerConfig, string $containerPath, string $preloadFilePath)
-    {
-        $this->containerPath = $containerPath;
-        $this->compilerConfig = $compilerConfig;
-        $this->preloadFilePath = $preloadFilePath;
+    public function __construct(
+        protected AbstractCompilerConfig $compilerConfig,
+        private readonly string $containerPath,
+        private readonly string $preloadFilePath
+    ) {
     }
 
     public function build(): void

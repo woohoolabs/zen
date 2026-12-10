@@ -47,7 +47,7 @@ class FileSystemUtil
         try {
             $reflectionClass = new ReflectionClass($className);
             $filename = $reflectionClass->getFileName();
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             $pathCache[$key] = "";
 
             return "";

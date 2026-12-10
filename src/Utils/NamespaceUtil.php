@@ -55,7 +55,7 @@ class NamespaceUtil
                         if ($reflectionClass->isInstantiable()) {
                             $classNames[] = $fqClassName;
                         }
-                    } catch (ReflectionException $exception) {
+                    } catch (ReflectionException) {
                         continue;
                     }
                 } else {

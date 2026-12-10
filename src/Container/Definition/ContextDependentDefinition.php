@@ -12,18 +12,17 @@ use function array_key_exists;
 
 class ContextDependentDefinition implements DefinitionInterface
 {
-    private string $referrerId;
-    private ?DefinitionInterface $defaultDefinition;
     /** @var DefinitionInterface[] */
-    private array $definitions;
+    private readonly array $definitions;
 
     /**
      * @param DefinitionInterface[] $contextDependentDefinitions
      */
-    public function __construct(string $referrerId, ?DefinitionInterface $defaultDefinition, array $contextDependentDefinitions)
-    {
-        $this->referrerId = $referrerId;
-        $this->defaultDefinition = $defaultDefinition;
+    public function __construct(
+        private readonly string $referrerId,
+        private readonly ?DefinitionInterface $defaultDefinition,
+        array $contextDependentDefinitions
+    ) {
         $this->definitions = $contextDependentDefinitions;
     }
 
@@ -86,11 +85,7 @@ class ContextDependentDefinition implements DefinitionInterface
         ];
     }
 
-    /**
-     * @param DefinitionInstantiation $instantiation
-     * @param string $parentId
-     */
-    public function instantiate($instantiation, $parentId): mixed
+    public function instantiate(DefinitionInstantiation $instantiation, string $parentId): mixed
     {
         return $this->getDefinition($parentId)->instantiate($instantiation, $this->referrerId);
     }

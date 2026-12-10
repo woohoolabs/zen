@@ -7,7 +7,9 @@ namespace WoohooLabs\Zen\Container;
 use PhpDocReader\PhpDocReader;
 use ReflectionClass;
 use ReflectionException;
+use ReflectionIntersectionType;
 use ReflectionNamedType;
+use ReflectionType;
 use ReflectionUnionType;
 use WoohooLabs\Zen\Config\AbstractCompilerConfig;
 use WoohooLabs\Zen\Config\Preload\PreloadInterface;
@@ -17,11 +19,11 @@ use function in_array;
 
 final class PreloadDependencyResolver
 {
-    private PhpDocReader $typeHintReader;
+    private readonly PhpDocReader $typeHintReader;
     /** @var PreloadInterface[] */
-    private array $preloads;
+    private readonly array $preloads;
     /** @var string[] */
-    private array $classes;
+    private array $classes = [];
 
     public function __construct(AbstractCompilerConfig $compilerConfig)
     {
@@ -44,10 +46,7 @@ final class PreloadDependencyResolver
         return $this->classes;
     }
 
-    /**
-     * @param string $id
-     */
-    private function resolve($id): void
+    private function resolve(string $id): void
     {
         if (array_key_exists($id, $this->classes)) {
             return;
@@ -71,14 +70,14 @@ final class PreloadDependencyResolver
             $this->resolveConstructorArguments($reflectionClass);
             $this->resolveProperties($reflectionClass);
             $this->resolveMethods($reflectionClass);
-        } catch (ReflectionException $exception) {
+        } catch (ReflectionException) {
         }
     }
 
     /**
-     * @param ReflectionClass $reflectionClass
+     * @param ReflectionClass<object> $reflectionClass
      */
-    private function resolveParents($reflectionClass): void
+    private function resolveParents(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getInterfaceNames() as $interface) {
             $this->resolve($interface);
@@ -93,9 +92,9 @@ final class PreloadDependencyResolver
     }
 
     /**
-     * @param ReflectionClass $reflectionClass
+     * @param ReflectionClass<object> $reflectionClass
      */
-    private function resolveTraits($reflectionClass): void
+    private function resolveTraits(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getTraitNames() as $trait) {
             $this->resolve($trait);
@@ -103,9 +102,9 @@ final class PreloadDependencyResolver
     }
 
     /**
-     * @param ReflectionClass $reflectionClass
+     * @param ReflectionClass<object> $reflectionClass
      */
-    private function resolveConstructorArguments($reflectionClass): void
+    private function resolveConstructorArguments(ReflectionClass $reflectionClass): void
     {
         $constructor = $reflectionClass->getConstructor();
         if ($constructor === null) {
@@ -123,9 +122,9 @@ final class PreloadDependencyResolver
     }
 
     /**
-     * @param ReflectionClass $reflectionClass
+     * @param ReflectionClass<object> $reflectionClass
      */
-    private function resolveProperties($reflectionClass): void
+    private function resolveProperties(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getProperties() as $property) {
             $propertyType = $property->getType();
@@ -135,22 +134,16 @@ final class PreloadDependencyResolver
                 if ($propertyClass !== null) {
                     $this->resolve($propertyClass);
                 }
-            } elseif ($propertyType instanceof ReflectionNamedType && $propertyType->isBuiltin() === false) {
-                $this->resolve($propertyType->getName());
-            } elseif ($propertyType instanceof ReflectionUnionType) {
-                foreach ($propertyType->getTypes() as $type) {
-                    if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false) {
-                        $this->resolve($type->getName());
-                    }
-                }
+            } else {
+                $this->resolveType($propertyType);
             }
         }
     }
 
     /**
-     * @param ReflectionClass $reflectionClass
+     * @param ReflectionClass<object> $reflectionClass
      */
-    private function resolveMethods($reflectionClass): void
+    private function resolveMethods(ReflectionClass $reflectionClass): void
     {
         foreach ($reflectionClass->getMethods() as $method) {
             foreach ($method->getParameters() as $parameter) {
@@ -160,26 +153,24 @@ final class PreloadDependencyResolver
                     if ($class !== null) {
                         $this->resolve($class);
                     }
-                } elseif ($type instanceof ReflectionNamedType && $type->isBuiltin() === false) {
-                    $this->resolve($type->getName());
-                } elseif ($type instanceof ReflectionUnionType) {
-                    foreach ($type->getTypes() as $subType) {
-                        if ($subType instanceof ReflectionNamedType && $subType->isBuiltin() === false) {
-                            $this->resolve($subType->getName());
-                        }
-                    }
+                } else {
+                    $this->resolveType($type);
                 }
             }
 
-            $returnType = $method->getReturnType();
-            if ($returnType instanceof ReflectionNamedType && $returnType->isBuiltin() === false) {
-                $this->resolve($returnType->getName());
-            } elseif ($returnType instanceof ReflectionUnionType) {
-                foreach ($returnType->getTypes() as $subType) {
-                    if ($subType instanceof ReflectionNamedType && $subType->isBuiltin() === false) {
-                        $this->resolve($subType->getName());
-                    }
-                }
+            $this->resolveType($method->getReturnType());
+        }
+    }
+
+    private function resolveType(?ReflectionType $type): void
+    {
+        if ($type instanceof ReflectionNamedType) {
+            if ($type->isBuiltin() === false) {
+                $this->resolve($type->getName());
+            }
+        } elseif ($type instanceof ReflectionUnionType || $type instanceof ReflectionIntersectionType) {
+            foreach ($type->getTypes() as $member) {
+                $this->resolveType($member);
             }
         }
     }

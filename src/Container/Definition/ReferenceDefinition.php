@@ -9,8 +9,6 @@ use WoohooLabs\Zen\Container\DefinitionInstantiation;
 
 class ReferenceDefinition extends AbstractDefinition
 {
-    private string $referencedId;
-
     public static function singleton(
         string $referrerId,
         string $referencedId,
@@ -51,7 +49,7 @@ class ReferenceDefinition extends AbstractDefinition
 
     public function __construct(
         string $referrerId,
-        string $referencedId,
+        private readonly string $referencedId,
         bool $isSingleton = true,
         bool $isEntryPoint = false,
         bool $isFileBased = false,
@@ -66,7 +64,6 @@ class ReferenceDefinition extends AbstractDefinition
             $singletonReferenceCount,
             $prototypeReferenceCount
         );
-        $this->referencedId = $referencedId;
     }
 
     public function isDefinitionInlinable(string $parentId = ""): bool
@@ -102,11 +99,7 @@ class ReferenceDefinition extends AbstractDefinition
         ];
     }
 
-    /**
-     * @param DefinitionInstantiation $instantiation
-     * @param string $parentId
-     */
-    public function instantiate($instantiation, $parentId): mixed
+    public function instantiate(DefinitionInstantiation $instantiation, string $parentId): mixed
     {
         if ($this->singleton === false) {
             return $instantiation->definitions[$this->referencedId]->instantiate($instantiation, $this->id);

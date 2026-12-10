@@ -69,7 +69,7 @@ abstract class AbstractContainerConfig implements ContainerConfigInterface
     protected function setEntryPoints(): void
     {
         $this->entryPoints = array_map(
-            static function ($entryPoint): EntryPointInterface {
+            static function (mixed $entryPoint): EntryPointInterface {
                 if ($entryPoint instanceof EntryPointInterface) {
                     return $entryPoint;
                 }
@@ -92,7 +92,7 @@ abstract class AbstractContainerConfig implements ContainerConfigInterface
     protected function setDefinitionHints(): void
     {
         $this->definitionHints = array_map(
-            static function ($definitionHint): DefinitionHintInterface {
+            static function (mixed $definitionHint): DefinitionHintInterface {
                 if ($definitionHint instanceof DefinitionHintInterface) {
                     return $definitionHint;
                 }

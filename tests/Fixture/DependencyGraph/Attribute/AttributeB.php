@@ -8,12 +8,12 @@ use WoohooLabs\Zen\Attribute\Inject;
 
 class AttributeB extends AttributeC
 {
-    #[Inject]
     /** @var AttributeD */
+    #[Inject]
     public $d;
 
-    #[Inject]
     /** @var string */
+    #[Inject]
     protected $value;
 
     public function getD(): AttributeD

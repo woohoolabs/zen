@@ -9,19 +9,13 @@ use WoohooLabs\Zen\Container\Definition\DefinitionInterface;
 
 final class DefinitionCompilation
 {
-    private FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig;
-    /** @var DefinitionInterface[] */
-    private array $definitions;
-
     /**
      * @param DefinitionInterface[] $definitions
      */
     public function __construct(
-        FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig,
-        array $definitions
+        private readonly FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig,
+        private readonly array $definitions
     ) {
-        $this->fileBasedDefinitionConfig = $fileBasedDefinitionConfig;
-        $this->definitions = $definitions;
     }
 
     public function getFileBasedDefinitionConfig(): FileBasedDefinitionConfigInterface

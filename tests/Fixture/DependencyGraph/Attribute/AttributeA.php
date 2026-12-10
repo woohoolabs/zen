@@ -8,12 +8,12 @@ use WoohooLabs\Zen\Attribute\Inject;
 
 class AttributeA
 {
-    #[Inject]
     /** @var AttributeB */
+    #[Inject]
     private $b;
 
-    #[Inject]
     /** @var AttributeC */
+    #[Inject]
     private $c;
 
     /** @var AttributeD|null */

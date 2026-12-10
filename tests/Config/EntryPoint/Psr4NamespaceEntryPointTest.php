@@ -6,6 +6,7 @@ namespace WoohooLabs\Zen\Tests\Config\EntryPoint;
 
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Zen\Config\EntryPoint\Psr4NamespaceEntryPoint;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\EntryPoint\EntryPointA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\AClass;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\AInterface;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\BClass;
@@ -24,6 +25,13 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\Subdir\ClassH;
 
 class Psr4NamespaceEntryPointTest extends TestCase
 {
+    public function testGetClassNamesSkipsFilesWithoutMatchingClasses(): void
+    {
+        $entryPoint = Psr4NamespaceEntryPoint::create("WoohooLabs\\Zen\\Tests\\Fixture\\DependencyGraph\\EntryPoint");
+
+        $this->assertSame([EntryPointA::class], $entryPoint->getClassNames());
+    }
+
     public function testGetClassNamesNonRecursivelyWhenOnlyInstantiable(): void
     {
         $entryPoint = Psr4NamespaceEntryPoint::create($this->getSourceNamespace(), false, true);

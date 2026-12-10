@@ -18,9 +18,6 @@ use function substr;
 
 class Psr4WildcardHint extends AbstractHint implements WildcardHintInterface
 {
-    private string $sourcePattern;
-    private string $targetPattern;
-
     public static function singleton(string $sourcePattern, string $targetPattern): Psr4WildcardHint
     {
         return new self($sourcePattern, $targetPattern, "singleton");
@@ -31,11 +28,12 @@ class Psr4WildcardHint extends AbstractHint implements WildcardHintInterface
         return new self($sourcePattern, $targetPattern, "prototype");
     }
 
-    public function __construct(string $sourcePattern, string $targetPattern, string $scope = "singleton")
-    {
+    public function __construct(
+        private readonly string $sourcePattern,
+        private readonly string $targetPattern,
+        string $scope = "singleton"
+    ) {
         parent::__construct($scope);
-        $this->sourcePattern = $sourcePattern;
-        $this->targetPattern = $targetPattern;
     }
 
     /**

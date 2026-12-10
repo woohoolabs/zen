@@ -15,14 +15,10 @@ use function var_export;
 class ClassDefinition extends AbstractDefinition
 {
     /** @var array<int, array{class?: string, value?: mixed}> */
-    private array $constructorArguments;
+    private array $constructorArguments = [];
     /** @var array<string, array{class?: string, value?: mixed}> */
-    private array $properties;
-    private bool $needsDependencyResolution;
-    /** @var array<string, string|int|float|bool|array<mixed, mixed>|null> */
-    private array $overriddenConstructorParameters;
-    /** @var array<string, string|int|float|bool|array<mixed, mixed>|null> */
-    private array $overriddenProperties;
+    private array $properties = [];
+    private bool $needsDependencyResolution = true;
 
     /**
      * @param array<string, string|int|float|bool|array<mixed, mixed>|null> $overriddenConstructorParameters
@@ -83,8 +79,8 @@ class ClassDefinition extends AbstractDefinition
         bool $isSingleton = true,
         bool $isEntryPoint = false,
         bool $isFileBased = false,
-        array $overriddenConstructorParameters = [],
-        array $overriddenProperties = [],
+        private readonly array $overriddenConstructorParameters = [],
+        private readonly array $overriddenProperties = [],
         int $singletonReferenceCount = 0,
         int $prototypeReferenceCount = 0
     ) {
@@ -96,11 +92,6 @@ class ClassDefinition extends AbstractDefinition
             $singletonReferenceCount,
             $prototypeReferenceCount
         );
-        $this->constructorArguments = [];
-        $this->properties = [];
-        $this->needsDependencyResolution = true;
-        $this->overriddenConstructorParameters = $overriddenConstructorParameters;
-        $this->overriddenProperties = $overriddenProperties;
     }
 
     public function getClassName(): string
@@ -216,11 +207,7 @@ class ClassDefinition extends AbstractDefinition
         return $dependencies;
     }
 
-    /**
-     * @param DefinitionInstantiation $instantiation
-     * @param string $parentId
-     */
-    public function instantiate($instantiation, $parentId): mixed
+    public function instantiate(DefinitionInstantiation $instantiation, string $parentId): mixed
     {
         if ($this->singleton === false) {
             return $this->instantiateClass($instantiation);
@@ -314,7 +301,7 @@ class ClassDefinition extends AbstractDefinition
         return $code;
     }
 
-    private function instantiateClass(DefinitionInstantiation $instantiation): mixed
+    private function instantiateClass(DefinitionInstantiation $instantiation): object
     {
         $arguments = [];
         foreach ($this->constructorArguments as $argument) {

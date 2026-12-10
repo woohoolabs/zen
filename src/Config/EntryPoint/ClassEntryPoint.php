@@ -6,16 +6,14 @@ namespace WoohooLabs\Zen\Config\EntryPoint;
 
 class ClassEntryPoint extends AbstractEntryPoint
 {
-    private string $className;
-
     public static function create(string $className): ClassEntryPoint
     {
         return new ClassEntryPoint($className);
     }
 
-    public function __construct(string $className)
-    {
-        $this->className = $className;
+    public function __construct(
+        private readonly string $className
+    ) {
     }
 
     /**

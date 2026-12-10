@@ -8,10 +8,9 @@ use function trim;
 
 final class FileBasedDefinitionConfig implements FileBasedDefinitionConfigInterface
 {
-    private bool $isGlobalFileBasedDefinitionsEnabled;
     private string $relativeDefinitionDirectory;
     /** @var array<int, string> */
-    private array $excludedDefinitions;
+    private array $excludedDefinitions = [];
 
     public static function disabledGlobally(string $relativeDefinitionDirectory = ""): FileBasedDefinitionConfig
     {
@@ -30,10 +29,10 @@ final class FileBasedDefinitionConfig implements FileBasedDefinitionConfigInterf
         return new FileBasedDefinitionConfig($isGlobalFileBasedDefinitionsEnabled, $relativeDefinitionDirectory);
     }
 
-    public function __construct(bool $isGlobalFileBasedDefinitionsEnabled, string $relativeDefinitionDirectory = "")
-    {
-        $this->isGlobalFileBasedDefinitionsEnabled = $isGlobalFileBasedDefinitionsEnabled;
-        $this->excludedDefinitions = [];
+    public function __construct(
+        private readonly bool $isGlobalFileBasedDefinitionsEnabled,
+        string $relativeDefinitionDirectory = ""
+    ) {
         $this->setRelativeDefinitionDirectory($relativeDefinitionDirectory);
     }
 

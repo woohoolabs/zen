@@ -8,7 +8,7 @@ use WoohooLabs\Zen\Attribute\Inject;
 
 class ExceptionF
 {
-    #[Inject]
     /** @var ExceptionA */
+    #[Inject]
     protected static $a;
 }

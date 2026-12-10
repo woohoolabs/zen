@@ -2,11 +2,13 @@
 
 ADDED:
 
+- Resolve intersection types in property, parameter and return type declarations when generating preload files.
 - Test on PHP 8.5 and 8.6 with PHPUnit 13.
 
 CHANGED:
 
 - Raise the minimum PHP version to 8.1 and run its tests with PHPUnit 10.5.
+- Enforce the documented `DefinitionInstantiation` and `string` parameter types of `DefinitionInterface::instantiate()`.
 - Update PHPStan, PHPUnit and the CI workflow.
 
 REMOVED:
