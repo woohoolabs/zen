@@ -16,10 +16,13 @@ use WoohooLabs\Zen\Exception\ContainerException;
 
 use function assert;
 use function dirname;
+use function explode;
 use function file_exists;
 use function file_put_contents;
+use function is_link;
 use function mkdir;
 use function rmdir;
+use function str_replace;
 use function unlink;
 
 use const DIRECTORY_SEPARATOR;
@@ -105,15 +108,15 @@ class FileSystemContainerBuilder implements ContainerBuilderInterface
 
         foreach ($files as $file) {
             assert($file instanceof SplFileInfo);
-            if ($file->isDir()) {
-                $result = rmdir($file->getRealPath());
+            if (!$file->isLink() && $file->isDir()) {
+                $result = rmdir($file->getPathname());
                 if ($result === false) {
-                    throw new ContainerException("Directory '" . $file->getRealPath() . "' cannot be deleted");
+                    throw new ContainerException("Directory '" . $file->getPathname() . "' cannot be deleted");
                 }
             } else {
-                $result = unlink($file->getRealPath());
+                $result = unlink($file->getPathname());
                 if ($result === false) {
-                    throw new ContainerException("File '" . $file->getRealPath() . "' cannot be deleted");
+                    throw new ContainerException("File '" . $file->getPathname() . "' cannot be deleted");
                 }
             }
         }
@@ -145,6 +148,22 @@ class FileSystemContainerBuilder implements ContainerBuilderInterface
             throw new ContainerException("Relative directory of file-based definitions cannot be empty");
         }
 
-        return $basePath . DIRECTORY_SEPARATOR . $relativeDirectory;
+        $directory = $basePath;
+        foreach (explode(DIRECTORY_SEPARATOR, str_replace("/", DIRECTORY_SEPARATOR, $relativeDirectory)) as $component) {
+            if ($component === "." || $component === "") {
+                continue;
+            }
+
+            $directory .= DIRECTORY_SEPARATOR . $component;
+            if ($component === ".." || is_link($directory)) {
+                throw new ContainerException("Unsafe definition directory '$directory'");
+            }
+        }
+
+        if ($directory === $basePath) {
+            throw new ContainerException("Definitions must have their own directory");
+        }
+
+        return $directory;
     }
 }

@@ -1,3 +1,9 @@
+## Unreleased
+
+FIXED:
+
+- Remove symbolic links during definition cleanup without following them, and reject unsafe definition directories.
+
 ## 3.2.0 - 2026-12-10
 
 ADDED:
