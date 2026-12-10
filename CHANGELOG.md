@@ -4,6 +4,7 @@ CHANGED:
 
 - Reuse the property setter for each declaring class across injections.
 - Check runtime entry-point registration in `has()` without resolving the dependency graph.
+- Optionally cache PSR-4 discovery results across processes in a release-specific `ZEN_NAMESPACE_CACHE_DIR`.
 
 FIXED:
 

@@ -9,7 +9,11 @@ use ReflectionException;
 use WoohooLabs\Zen\Exception\ContainerException;
 
 use function file_exists;
+use function getenv;
+use function hash;
 use function is_dir;
+use function is_writable;
+use function serialize;
 use function str_replace;
 use function strlen;
 use function substr;
@@ -17,6 +21,7 @@ use function substr_compare;
 use function trim;
 
 use const DIRECTORY_SEPARATOR;
+use const PHP_VERSION_ID;
 
 class NamespaceUtil
 {
@@ -40,6 +45,20 @@ class NamespaceUtil
 
         $namespacePostfix = substr($namespace, strlen($namespacePrefix));
         $prefixPaths = $psr4Prefixes[$namespacePrefix];
+
+        $directory = getenv("ZEN_NAMESPACE_CACHE_DIR");
+        $cachePath = null;
+        if ($directory !== false && $directory !== "") {
+            $key = [1, PHP_VERSION_ID, $namespace, $namespacePrefix, $prefixPaths, $recursive, $onlyInstantiable];
+            $cachePath = $directory . DIRECTORY_SEPARATOR . hash("sha256", serialize($key)) . ".json";
+            $cached = NamespaceCache::read($cachePath);
+            if ($cached !== null) {
+                return $cached;
+            }
+            if (!is_dir($directory) || !is_writable($directory)) {
+                throw new ContainerException("Namespace cache directory '$directory' must exist and be writable");
+            }
+        }
 
         $classNames = [];
         foreach ($prefixPaths as $prefixPath) {
@@ -68,6 +87,10 @@ class NamespaceUtil
                     $classNames[] = $fqClassName;
                 }
             }
+        }
+
+        if ($cachePath !== null) {
+            NamespaceCache::write($cachePath, $classNames);
         }
 
         return $classNames;

@@ -332,6 +332,12 @@ protected function getEntryPoints(): array
 This way, you can define all classes in a specific PSR-4 namespace as Entry Point. Please note that only concrete
 classes are included by default and detection is done recursively.
 
+For immutable deployments, you can reuse PSR-4 discovery results across PHP processes. Set
+`ZEN_NAMESPACE_CACHE_DIR` to an existing, application-owned directory for the current release, for example
+`/var/cache/my-app/releases/$RELEASE_ID/zen`. The first lookup writes the class list. Later builds and runtime
+containers reuse it. Give each new application or dependency revision a fresh directory, or clear the cache
+when changing classes or autoload mappings. Leave the variable unset during development for live discovery.
+
 Last but not least, you are able to define Entry Points individually too:
 
 ```php
