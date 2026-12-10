@@ -23,6 +23,7 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 use WoohooLabs\Zen\RuntimeContainer;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
 use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\VariadicConsumer;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassD;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassE;
@@ -81,6 +82,14 @@ final class ContainerInjectionTest extends TestCase
         self::assertFalse($container->has(InterfaceA::class));
         $this->expectException(NotFoundException::class);
         $container->get(InterfaceA::class);
+    }
+
+    public function testUnconfiguredVariadicParameterReceivesNoArguments(): void
+    {
+        $config = new StubCompilerConfig([new StubContainerConfig([VariadicConsumer::class])], __NAMESPACE__, "VariadicContainer");
+        foreach ([new RuntimeContainer($config), $this->compile($config)] as $container) {
+            self::assertSame([], $container->get(VariadicConsumer::class)->services);
+        }
     }
 
     public function testHintCanReferenceAnEarlierEntryPoint(): void

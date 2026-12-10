@@ -198,6 +198,10 @@ final class ContainerDependencyResolver
                 continue;
             }
 
+            if ($parameter->isVariadic()) {
+                continue;
+            }
+
             if ($parameter->isOptional()) {
                 $definition->addConstructorArgumentFromValue($parameter->getDefaultValue());
                 continue;
