@@ -1,4 +1,4 @@
-## Unreleased
+## 4.0.0 - 2026-12-10
 
 CHANGED:
 
