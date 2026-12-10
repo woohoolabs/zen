@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Zen\Config;
 
+use Closure;
 use WoohooLabs\Zen\Config\EntryPoint\ClassEntryPoint;
 use WoohooLabs\Zen\Config\EntryPoint\EntryPointInterface;
 use WoohooLabs\Zen\Config\Hint\DefinitionHint;
 use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
+use WoohooLabs\Zen\Config\Hint\FactoryHint;
 use WoohooLabs\Zen\Config\Hint\WildcardHintInterface;
 use WoohooLabs\Zen\Exception\ContainerException;
 
@@ -34,8 +36,9 @@ abstract class AbstractContainerConfig implements ContainerConfigInterface
     abstract protected function getEntryPoints(): array;
 
     /**
-     * @return DefinitionHintInterface[]|string[]
+     * @return array<string, DefinitionHintInterface|string|Closure>
      */
+    // @phpstan-ignore missingType.callable (The parameters of each factory are resolved from its signature.)
     abstract protected function getDefinitionHints(): array;
 
     /**
@@ -97,11 +100,15 @@ abstract class AbstractContainerConfig implements ContainerConfigInterface
                     return $definitionHint;
                 }
 
+                if ($definitionHint instanceof Closure) {
+                    return FactoryHint::singleton($definitionHint);
+                }
+
                 if (is_string($definitionHint)) {
                     return new DefinitionHint($definitionHint);
                 }
 
-                throw new ContainerException("A definition hint must be either a string or a DefinitionHint object!");
+                throw new ContainerException("A definition hint must be a string, a closure or a DefinitionHintInterface object!");
             },
             $this->getDefinitionHints()
         );

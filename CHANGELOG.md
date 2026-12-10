@@ -1,5 +1,9 @@
 ## Unreleased
 
+ADDED:
+
+- Create services with closures in `getDefinitionHints()`, with autowired parameters and singleton or prototype scope in runtime and compiled containers.
+
 CHANGED:
 
 - Reuse the property setter for each declaring class across injections.

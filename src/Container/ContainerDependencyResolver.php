@@ -20,9 +20,11 @@ use WoohooLabs\Zen\Config\FileBasedDefinition\FileBasedDefinitionConfigInterface
 use WoohooLabs\Zen\Config\Hint\ContextDependentDefinitionHint;
 use WoohooLabs\Zen\Config\Hint\DefinitionHint;
 use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
+use WoohooLabs\Zen\Config\Hint\FactoryHint;
 use WoohooLabs\Zen\Container\Definition\ClassDefinition;
 use WoohooLabs\Zen\Container\Definition\ContextDependentDefinition;
 use WoohooLabs\Zen\Container\Definition\DefinitionInterface;
+use WoohooLabs\Zen\Container\Definition\FactoryDefinition;
 use WoohooLabs\Zen\Container\Definition\ReferenceDefinition;
 use WoohooLabs\Zen\Container\Definition\SelfDefinition;
 use WoohooLabs\Zen\Exception\ContainerException;
@@ -160,11 +162,11 @@ final class ContainerDependencyResolver
         }
 
         $id = $definition->getClassName();
-        if ($this->useConstructorInjection) {
+        if ($this->useConstructorInjection || $definition instanceof FactoryDefinition) {
             $this->resolveConstructorArguments($id, $parentId, $definition, $parentEntryPoint, $runtime);
         }
 
-        if ($this->usePropertyInjection) {
+        if ($this->usePropertyInjection && !$definition instanceof FactoryDefinition) {
             $this->resolveProperties($id, $parentId, $definition, $parentEntryPoint, $runtime);
         }
     }
@@ -179,13 +181,17 @@ final class ContainerDependencyResolver
         EntryPointInterface $parentEntryPoint,
         bool $runtime
     ): void {
-        try {
-            $reflectionClass = new ReflectionClass($id);
-        } catch (ReflectionException) {
-            throw new ContainerException("Cannot inject class: " . $id);
+        if ($definition instanceof FactoryDefinition) {
+            $constructor = $definition->reflectFactory();
+            $location = "factory for $id";
+        } else {
+            try {
+                $constructor = (new ReflectionClass($id))->getConstructor();
+            } catch (ReflectionException) {
+                throw new ContainerException("Cannot inject class: " . $id);
+            }
+            $location = "$id::__construct";
         }
-
-        $constructor = $reflectionClass->getConstructor();
         if ($constructor === null) {
             return;
         }
@@ -225,8 +231,11 @@ final class ContainerDependencyResolver
             $parameterType = $parameter->getType();
             $parameterClass = $parameterType === null
                 ? $this->typeHintReader->getParameterClass($parameter)
-                : $this->resolveType($parameterType, $id, "$id::__construct(\$$paramName)");
+                : $this->resolveType($parameterType, $id, "$location(\$$paramName)");
 
+            if ($parameterClass === null && $definition instanceof FactoryDefinition) {
+                throw new ContainerException("Factory parameter \$$paramName of '$id' needs a class or interface type");
+            }
             if ($parameterClass === null) {
                 throw new ContainerException(
                     "Type declaration or PHPDoc type hint for constructor parameter $paramName of " .
@@ -348,15 +357,9 @@ final class ContainerDependencyResolver
         // Keep the service ID so the normal resolver still handles scope and overrides.
         $matches = [];
         foreach ($members as $id) {
-            $class = $this->getCandidateClass($id, $parentId);
-            if ($class === null || !class_exists($class) || !(new ReflectionClass($class))->isInstantiable()) {
+            $class = $this->getIntersectionCandidate($id, $parentId, $members);
+            if ($class === null) {
                 continue;
-            }
-
-            foreach ($members as $required) {
-                if (!is_a($class, $required, true)) {
-                    continue 2;
-                }
             }
 
             // Prefer a configured service over the same concrete class without a binding.
@@ -375,13 +378,18 @@ final class ContainerDependencyResolver
         return reset($matches);
     }
 
-    private function getCandidateClass(string $id, string $parentId): ?string
+    /** @param list<string> $members */
+    private function getIntersectionCandidate(string $id, string $parentId, array $members): ?string
     {
         $visited = [];
         while (isset($this->definitionHints[$id])) {
             $hint = $this->definitionHints[$id];
+            if ($hint instanceof FactoryHint) {
+                return $hint->satisfiesIntersection($id, $members) ? $id : null;
+            }
             if ($hint instanceof ContextDependentDefinitionHint) {
-                return $hint->getClassNameFor($parentId);
+                $id = $hint->getClassNameFor($parentId);
+                break;
             }
             if (!$hint instanceof DefinitionHint || isset($visited[$id])) {
                 return null;
@@ -392,6 +400,15 @@ final class ContainerDependencyResolver
             $visited[$id] = true;
             $parentId = $id;
             $id = $hint->getClassName();
+        }
+
+        if ($id === null || !class_exists($id) || !(new ReflectionClass($id))->isInstantiable()) {
+            return null;
+        }
+        foreach ($members as $required) {
+            if (!is_a($id, $required, true)) {
+                return null;
+            }
         }
 
         return $id;

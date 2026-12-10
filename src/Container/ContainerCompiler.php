@@ -7,6 +7,7 @@ namespace WoohooLabs\Zen\Container;
 use WoohooLabs\Zen\Config\AbstractCompilerConfig;
 use WoohooLabs\Zen\Container\Definition\ClassDefinition;
 use WoohooLabs\Zen\Container\Definition\DefinitionInterface;
+use WoohooLabs\Zen\Container\Definition\FactoryDefinition;
 use WoohooLabs\Zen\Container\Definition\ReferenceDefinition;
 
 use function array_key_exists;
@@ -32,7 +33,11 @@ final class ContainerCompiler
             // Custom definitions can emit their own storage code in compile().
             if (
                 $definition !== null
-                && ($definition::class === ClassDefinition::class || $definition::class === ReferenceDefinition::class)
+                && (
+                    $definition::class === ClassDefinition::class
+                    || $definition::class === ReferenceDefinition::class
+                    || $definition instanceof FactoryDefinition
+                )
                 && $definition->isSingleton()
             ) {
                 $publicSingletons[$id] = true;

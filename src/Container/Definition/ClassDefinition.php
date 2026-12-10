@@ -286,18 +286,14 @@ class ClassDefinition extends AbstractDefinition
             $code .= $this->indent(++$constructorIndentationLevel);
         }
 
-        $code .= "new \\" . $this->getClassName() . "(";
-        if ($hasConstructorArguments === false) {
-            $code .= ")";
-        }
-
+        $arguments = "";
         $constructorIndent = $this->indent($constructorIndentationLevel);
 
         foreach ($this->constructorArguments as $key => $constructorArgument) {
             if (array_key_exists("class", $constructorArgument)) {
                 $definition = $compilation->getDefinition($constructorArgument["class"]);
 
-                $code .= "\n{$constructorIndent}{$tab}" . $this->compileEntryReference(
+                $arguments .= "\n{$constructorIndent}{$tab}" . $this->compileEntryReference(
                     $definition,
                     $compilation,
                     $constructorIndentationLevel + 1,
@@ -305,16 +301,17 @@ class ClassDefinition extends AbstractDefinition
                 ) . ",";
             } elseif (isset($constructorArgument["default"])) {
                 $name = $constructorArgument["default"]->getName();
-                $code .= "\n{$constructorIndent}{$tab}(new \\ReflectionParameter([\\{$this->id}::class, '__construct'], '$name'))->getDefaultValue(),";
+                $arguments .= "\n{$constructorIndent}{$tab}(new \\ReflectionParameter([\\{$this->id}::class, '__construct'], '$name'))->getDefaultValue(),";
             } elseif (array_key_exists("value", $constructorArgument)) {
                 $name = is_string($key) ? "$key: " : "";
-                $code .= "\n{$constructorIndent}{$tab}$name" . $this->serializeValue($constructorArgument["value"]) . ",";
+                $arguments .= "\n{$constructorIndent}{$tab}$name" . $this->serializeValue($constructorArgument["value"]) . ",";
             }
         }
 
         if ($hasConstructorArguments) {
-            $code .= "\n{$constructorIndent})";
+            $arguments .= "\n{$constructorIndent}";
         }
+        $code .= $this->compileInstance($arguments);
 
         $propertyLevel = $constructorIndentationLevel;
         foreach ($this->properties as $properties) {
@@ -360,7 +357,7 @@ class ClassDefinition extends AbstractDefinition
         }
 
         $className = $this->id;
-        $object = new $className(...$arguments);
+        $object = $this->createInstance($arguments);
 
         foreach ($this->properties as $scope => $properties) {
             $values = [];
@@ -375,6 +372,19 @@ class ClassDefinition extends AbstractDefinition
         }
 
         return $object;
+    }
+
+    /** @param array<int|string, mixed> $arguments */
+    protected function createInstance(array $arguments): object
+    {
+        $class = $this->id;
+
+        return new $class(...$arguments);
+    }
+
+    protected function compileInstance(string $arguments): string
+    {
+        return "new \\" . $this->getClassName() . "(" . $arguments . ")";
     }
 
     private function serializeValue(mixed $value): string

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Zen\Tests\Double;
 
+use Closure;
 use WoohooLabs\Zen\Config\AbstractContainerConfig;
 use WoohooLabs\Zen\Config\EntryPoint\EntryPointInterface;
 use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
@@ -15,9 +16,9 @@ class StubContainerConfig extends AbstractContainerConfig
     private array $wildcardHints;
 
     /**
-     * @param EntryPointInterface[]|string[]     $entryPoints
-     * @param DefinitionHintInterface[]|string[] $definitionHints
-     * @param WildcardHintInterface[]            $wildcardHints
+     * @param EntryPointInterface[]|string[] $entryPoints
+     * @param array<string, DefinitionHintInterface|string|Closure> $definitionHints
+     * @param WildcardHintInterface[] $wildcardHints
      */
     public function __construct(array $entryPoints = [], array $definitionHints = [], array $wildcardHints = [])
     {
@@ -36,7 +37,7 @@ class StubContainerConfig extends AbstractContainerConfig
     }
 
     /**
-     * @return DefinitionHintInterface[]|string[]
+     * @return array<string, DefinitionHintInterface|string|Closure>
      */
     protected function getDefinitionHints(): array
     {

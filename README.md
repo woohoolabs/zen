@@ -366,6 +366,37 @@ protected function getDefinitionHints(): array
 }
 ```
 
+A closure in `getDefinitionHints()` creates a singleton on first use. Wrap it in `FactoryHint::prototype()` to
+create a service for each lookup. For example, an HTTP application can build a request from the current PHP globals
+and give each response its own body stream.
+
+```php
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ServerRequestFactory;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use WoohooLabs\Zen\Config\Hint\FactoryHint;
+
+// Inside your container config
+protected function getDefinitionHints(): array
+{
+    return [
+        ServerRequestInterface::class => static fn (): ServerRequestInterface => ServerRequestFactory::fromGlobals(),
+        ResponseInterface::class => FactoryHint::prototype(static fn (): ResponseInterface => new Response("php://temp")),
+    ];
+}
+```
+
+Zen resolves required class and interface parameters on the factory, including supported intersection types.
+For example, `static fn (LoggerInterface $logger): Worker => new Worker($logger, 4)` injects the configured logger.
+Optional parameters keep their PHP defaults. The factory supplies the fully initialized object.
+
+To compile an anonymous factory, define it in a PHP source file, start each closure on its own line, and pass dependencies
+as parameters. Captured local variables and `$this` are available in the runtime container only. The compiler copies
+the closure into a strict-types PHP file. If the closure accesses private members of its declaring class, that class must
+be autoloadable when the service is created. A named function or a public static method can also be supplied as a
+first-class callable, for example `ServerRequestFactory::fromGlobals(...)`.
+
 Wildcard Hints can be used when you want to bind your classes in masses. Basically, they recursively search for all your
 classes in a directory specified by the first parameter, and bind those classes together which can be matched by the
 provided patterns. The following example
