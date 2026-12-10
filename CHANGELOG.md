@@ -3,6 +3,7 @@
 CHANGED:
 
 - Reuse the property setter for each declaring class across injections.
+- Check runtime entry-point registration in `has()` without resolving the dependency graph.
 
 FIXED:
 

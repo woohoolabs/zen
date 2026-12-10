@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use WoohooLabs\Zen\Config\EntryPoint\EntryPointInterface;
 use WoohooLabs\Zen\Config\Hint\DefinitionHint;
 use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
+use WoohooLabs\Zen\Exception\ContainerException;
 use WoohooLabs\Zen\Exception\NotFoundException;
 use WoohooLabs\Zen\RuntimeContainer;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
@@ -34,6 +35,15 @@ class RuntimeContainerTest extends TestCase
 
         $this->assertTrue($hasEntry1);
         $this->assertTrue($hasEntry2);
+    }
+
+    public function testHasChecksRegistrationWithoutResolvingTheConstructor(): void
+    {
+        $container = $this->createRuntimeContainer(["MissingService"], []);
+        self::assertTrue($container->has("MissingService"));
+
+        $this->expectException(ContainerException::class);
+        $container->get("MissingService");
     }
 
     public function testGetThrowsNotFoundException(): void
