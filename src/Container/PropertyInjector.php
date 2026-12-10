@@ -15,15 +15,17 @@ final class PropertyInjector
      */
     public static function inject(string $scope, object $object, array $properties): object
     {
-        Closure::bind(
-            static function () use ($object, $properties): void {
+        static $setters = [];
+        $setter = $setters[$scope] ??= Closure::bind(
+            static function (object $object, array $properties): void {
                 foreach ($properties as $name => $value) {
                     $object->$name = $value;
                 }
             },
             null,
             $scope
-        )->__invoke();
+        );
+        $setter($object, $properties);
 
         return $object;
     }

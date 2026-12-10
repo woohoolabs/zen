@@ -7,6 +7,8 @@ namespace WoohooLabs\Zen\Tests;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
+use WeakReference;
+use WoohooLabs\Zen\Container\PropertyInjector;
 use WoohooLabs\Zen\Exception\NotFoundException;
 use WoohooLabs\Zen\Tests\Double\StubContainerEntry;
 use WoohooLabs\Zen\Tests\Double\StubPrototypeContainer;
@@ -73,6 +75,19 @@ class AbstractCompiledContainerTest extends TestCase
         $property = $container->getProperty();
 
         $this->assertInstanceOf(stdClass::class, $property);
+    }
+
+    public function testCachedPropertySetterDoesNotRetainTheTarget(): void
+    {
+        $entry = new StubContainerEntry();
+        $reference = WeakReference::create($entry);
+        PropertyInjector::inject(StubContainerEntry::class, $entry, ["a" => 1]);
+        unset($entry);
+
+        self::assertNull($reference->get());
+        $next = new StubContainerEntry();
+        PropertyInjector::inject(StubContainerEntry::class, $next, ["a" => 2]);
+        self::assertSame(2, $next->a);
     }
 
     private function createStubSingletonContainer(): ContainerInterface

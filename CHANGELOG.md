@@ -1,5 +1,9 @@
 ## Unreleased
 
+CHANGED:
+
+- Reuse the property setter for each declaring class across injections.
+
 FIXED:
 
 - Remove symbolic links during definition cleanup without following them, and reject unsafe definition directories.
