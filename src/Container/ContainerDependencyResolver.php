@@ -8,11 +8,16 @@ use PhpDocReader\PhpDocReader;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionException;
+use ReflectionIntersectionType;
 use ReflectionNamedType;
+use ReflectionType;
+use ReflectionUnionType;
 use WoohooLabs\Zen\Attribute\Inject;
 use WoohooLabs\Zen\Config\AbstractCompilerConfig;
 use WoohooLabs\Zen\Config\EntryPoint\EntryPointInterface;
 use WoohooLabs\Zen\Config\FileBasedDefinition\FileBasedDefinitionConfigInterface;
+use WoohooLabs\Zen\Config\Hint\ContextDependentDefinitionHint;
+use WoohooLabs\Zen\Config\Hint\DefinitionHint;
 use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
 use WoohooLabs\Zen\Container\Definition\ClassDefinition;
 use WoohooLabs\Zen\Container\Definition\ContextDependentDefinition;
@@ -25,7 +30,13 @@ use WoohooLabs\Zen\Exception\NotFoundException;
 use function array_diff;
 use function array_flip;
 use function array_key_exists;
+use function array_keys;
+use function class_exists;
+use function count;
 use function implode;
+use function is_a;
+use function reset;
+use function sort;
 
 final class ContainerDependencyResolver
 {
@@ -187,13 +198,10 @@ final class ContainerDependencyResolver
                 continue;
             }
 
-            $parameterClass = null;
             $parameterType = $parameter->getType();
-            if ($parameterType === null) {
-                $parameterClass = $this->typeHintReader->getParameterClass($parameter);
-            } elseif ($parameterType instanceof ReflectionNamedType && $parameterType->isBuiltin() === false) {
-                $parameterClass = $parameterType->getName();
-            }
+            $parameterClass = $parameterType === null
+                ? $this->typeHintReader->getParameterClass($parameter)
+                : $this->resolveType($parameterType, $id, "$id::__construct(\$$paramName)");
 
             if ($parameterClass === null) {
                 throw new ContainerException(
@@ -249,13 +257,10 @@ final class ContainerDependencyResolver
                 );
             }
 
-            $propertyClass = null;
             $propertyType = $property->getType();
-            if ($propertyType === null) {
-                $propertyClass = $this->typeHintReader->getPropertyClass($property);
-            } elseif ($propertyType instanceof ReflectionNamedType && $propertyType->isBuiltin() === false) {
-                $propertyClass = $propertyType->getName();
-            }
+            $propertyClass = $propertyType === null
+                ? $this->typeHintReader->getPropertyClass($property)
+                : $this->resolveType($propertyType, $id, "$id::\$$propertyName");
 
             if ($propertyClass === null) {
                 throw new ContainerException(
@@ -275,6 +280,84 @@ final class ContainerDependencyResolver
                 implode(", ", $invalidPropertyOverrides) . "!"
             );
         }
+    }
+
+    private function resolveType(ReflectionType $type, string $parentId, string $location): ?string
+    {
+        if ($type instanceof ReflectionNamedType) {
+            return $type->isBuiltin() ? null : $type->getName();
+        }
+
+        // PHP 8.2 represents (A&B)|null as a union rather than a nullable named type.
+        if ($type instanceof ReflectionUnionType && $type->allowsNull() && count($type->getTypes()) === 2) {
+            foreach ($type->getTypes() as $member) {
+                if ($member instanceof ReflectionIntersectionType) {
+                    $type = $member;
+                    break;
+                }
+            }
+        }
+
+        if (!$type instanceof ReflectionIntersectionType) {
+            return null;
+        }
+
+        $members = [];
+        foreach ($type->getTypes() as $member) {
+            $members[] = $member->getName();
+        }
+        sort($members);
+
+        // Keep the service ID so the normal resolver still handles scope and overrides.
+        $matches = [];
+        foreach ($members as $id) {
+            $class = $this->getCandidateClass($id, $parentId);
+            if ($class === null || !class_exists($class) || !(new ReflectionClass($class))->isInstantiable()) {
+                continue;
+            }
+
+            foreach ($members as $required) {
+                if (!is_a($class, $required, true)) {
+                    continue 2;
+                }
+            }
+
+            // Prefer a configured service over the same concrete class without a binding.
+            if (!isset($matches[$class]) || !isset($this->definitionHints[$matches[$class]])) {
+                $matches[$class] = $id;
+            }
+        }
+
+        if ($matches === []) {
+            throw new ContainerException("Cannot inject $type at $location. Bind one of its members to a class satisfying all of them.");
+        }
+        if (count($matches) > 1) {
+            throw new ContainerException("Ambiguous intersection $type at $location. Matching classes: " . implode(", ", array_keys($matches)));
+        }
+
+        return reset($matches);
+    }
+
+    private function getCandidateClass(string $id, string $parentId): ?string
+    {
+        $visited = [];
+        while (isset($this->definitionHints[$id])) {
+            $hint = $this->definitionHints[$id];
+            if ($hint instanceof ContextDependentDefinitionHint) {
+                return $hint->getClassNameFor($parentId);
+            }
+            if (!$hint instanceof DefinitionHint || isset($visited[$id])) {
+                return null;
+            }
+            if ($hint->getClassName() === $id) {
+                break;
+            }
+            $visited[$id] = true;
+            $parentId = $id;
+            $id = $hint->getClassName();
+        }
+
+        return $id;
     }
 
     private function isFileBased(string $id, EntryPointInterface $parentEntryPoint): bool

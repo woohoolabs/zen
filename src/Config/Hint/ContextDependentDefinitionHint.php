@@ -81,6 +81,12 @@ class ContextDependentDefinitionHint implements DefinitionHintInterface
         return [$id => new ContextDependentDefinition($id, $defaultDefinition, $definitions)] + $classes;
     }
 
+    /** @internal */
+    public function getClassNameFor(string $parentId): ?string
+    {
+        return ($this->definitionHints[$parentId] ?? $this->defaultDefinitionHint)?->getClassName();
+    }
+
     private function createDefinitionHint(DefinitionHint|string|null $definitionHint): ?DefinitionHint
     {
         return is_string($definitionHint) ? new DefinitionHint($definitionHint) : $definitionHint;

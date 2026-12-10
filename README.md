@@ -53,7 +53,7 @@ one of the fastest PHP containers out there.
 - Supports compilation for [maximum performance](https://rawgit.com/kocsismate/php-di-container-benchmarks/master/var/benchmark.html)
 - Supports constructor and property injection
 - Supports the notion of scopes (Singleton and Prototype)
-- Supports autowiring
+- Supports autowiring, including [intersection types](#intersection-types)
 - Supports scalar and context-dependent injection
 - Supports dynamic usage for development
 - Supports generating a [preload file](https://wiki.php.net/rfc/preload)
@@ -111,6 +111,43 @@ private B $b;
 As a rule of thumb, you should only rely on constructor injection, because using test doubles in your unit tests
 instead of your real dependencies becomes much easier this way. Property injection can be acceptable for those classes
 that aren't unit tested. I prefer this type of injection in my controllers, but nowhere else.
+
+### Intersection types
+
+Both the compiled container and `RuntimeContainer` can inject a single object that satisfies every member of an
+intersection. For example, this constructor requires a collection that supports both indexed access and counting.
+
+```php
+class Cart
+{
+    public function __construct(
+        private readonly ArrayAccess&Countable $items
+    ) {
+    }
+}
+```
+
+Bind either member to an implementation of both interfaces in your [container configuration](#configuring-the-container).
+
+```php
+protected function getDefinitionHints(): array
+{
+    return [
+        Countable::class => ArrayObject::class,
+    ];
+}
+```
+
+The same rule applies to properties marked with `#[Inject]`. Zen considers the [hints](#hints) for the declared
+members and any concrete class in the intersection. For example, `ArrayObject&Countable` works without a hint.
+Zen does not scan unrelated services. Multiple bindings to the same implementation count as one match.
+If no class satisfies all members, or if several different classes match, Zen throws a `ContainerException`
+that identifies the parameter or property. Use a [context-dependent hint](#context-dependent-dependency-injection)
+to select an implementation for a specific consumer.
+
+On PHP 8.2 and later, Zen also resolves `(ArrayAccess&Countable)|null`. A constructor parameter with a default
+value still uses that default. Zen does not choose between alternatives such as `A|B`. The
+[preload generator](#generating-a-preload-file) follows all members of both unions and intersections.
 
 ### Building the container
 
