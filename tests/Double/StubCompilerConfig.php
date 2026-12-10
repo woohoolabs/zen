@@ -13,12 +13,6 @@ use WoohooLabs\Zen\Config\Preload\PreloadConfigInterface;
 
 class StubCompilerConfig extends AbstractCompilerConfig
 {
-    private string $namespace;
-    private string $className;
-    private bool $useConstructorInjection;
-    private bool $usePropertyInjection;
-    /** @var string[] */
-    private bool $useFileBasedDefinition;
     private PreloadConfigInterface $preloadConfig;
 
     /**
@@ -26,19 +20,14 @@ class StubCompilerConfig extends AbstractCompilerConfig
      */
     public function __construct(
         array $containerConfigs = [],
-        string $namespace = "",
-        string $className = "",
-        bool $useConstructorInjection = true,
-        bool $usePropertyInjection = true,
-        bool $useFileBasedDefinition = false,
+        private string $namespace = "",
+        private string $className = "",
+        private bool $useConstructorInjection = true,
+        private bool $usePropertyInjection = true,
+        private bool $useFileBasedDefinition = false,
         ?PreloadConfigInterface $preloadConfig = null
     ) {
-        $this->namespace = $namespace;
-        $this->className = $className;
         $this->containerConfigs = $containerConfigs;
-        $this->useConstructorInjection = $useConstructorInjection;
-        $this->usePropertyInjection = $usePropertyInjection;
-        $this->useFileBasedDefinition = $useFileBasedDefinition;
         $this->preloadConfig = $preloadConfig ?? new PreloadConfig();
         parent::__construct();
     }

@@ -7,10 +7,8 @@ use WoohooLabs\Zen\Examples\Utils\AnimalUtil;
 
 class AnimalService implements AnimalServiceInterface
 {
-    private AnimalUtil $util;
-
-    public function __construct(AnimalUtil $util)
-    {
-        $this->util = $util;
+    public function __construct(
+        private AnimalUtil $util
+    ) {
     }
 }

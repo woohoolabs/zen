@@ -7,12 +7,9 @@ use WoohooLabs\Zen\Examples\Utils\PlantUtil;
 
 class PlantService implements PlantServiceInterface
 {
-    private PlantUtil $util;
-    private string $plantType;
-
-    public function __construct(PlantUtil $util, string $plantType)
-    {
-        $this->util = $util;
-        $this->plantType = $plantType;
+    public function __construct(
+        private PlantUtil $util,
+        private string $plantType
+    ) {
     }
 }

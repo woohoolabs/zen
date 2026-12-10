@@ -12,19 +12,18 @@ use WoohooLabs\Zen\Config\Hint\WildcardHintInterface;
 
 class StubContainerConfig extends AbstractContainerConfig
 {
-    /** @var WildcardHintInterface[] */
-    private array $wildcardHints;
-
     /**
      * @param EntryPointInterface[]|string[] $entryPoints
      * @param array<string, DefinitionHintInterface|string|Closure> $definitionHints
      * @param WildcardHintInterface[] $wildcardHints
      */
-    public function __construct(array $entryPoints = [], array $definitionHints = [], array $wildcardHints = [])
-    {
+    public function __construct(
+        array $entryPoints = [],
+        array $definitionHints = [],
+        private array $wildcardHints = []
+    ) {
         $this->entryPoints = $entryPoints;
         $this->definitionHints = $definitionHints;
-        $this->wildcardHints = $wildcardHints;
         parent::__construct();
     }
 

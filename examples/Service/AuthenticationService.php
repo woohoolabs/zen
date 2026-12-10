@@ -7,10 +7,8 @@ use WoohooLabs\Zen\Examples\Utils\UserUtil;
 
 class AuthenticationService
 {
-    private UserUtil $util;
-
-    public function __construct(UserUtil $util)
-    {
-        $this->util = $util;
+    public function __construct(
+        private UserUtil $util
+    ) {
     }
 }
