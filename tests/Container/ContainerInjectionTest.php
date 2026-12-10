@@ -12,6 +12,7 @@ use WoohooLabs\Zen\Container\Builder\FileSystemContainerBuilder;
 use WoohooLabs\Zen\RuntimeContainer;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
 use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassD;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ClassE;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\ContextDependent\ConfigurableService;
@@ -49,6 +50,19 @@ final class ContainerInjectionTest extends TestCase
             self::assertSame("default", $fallback->label);
             self::assertNotSame($fallback, $container->get(ClassE::class)->a);
         }
+    }
+
+    public function testHintCanReferenceAnEarlierEntryPoint(): void
+    {
+        $config = new StubCompilerConfig(
+            [new StubContainerConfig([ClassA::class, ClassD::class], [InterfaceA::class => ClassA::class])],
+            __NAMESPACE__,
+            "EntryPointAliasContainer"
+        );
+
+        $container = $this->compile($config);
+        $consumer = $container->get(ClassD::class);
+        self::assertSame($container->get(ClassA::class), $consumer->a);
     }
 
     private function compile(StubCompilerConfig $config): AbstractCompiledContainer

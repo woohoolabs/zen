@@ -113,6 +113,9 @@ final class ContainerDependencyResolver
                     } else {
                         $this->resolveDependencies($definition, $parentId, $parentEntryPoint, $runtime);
                     }
+                } elseif ($definitions[$id] instanceof ReferenceDefinition) {
+                    // A previously resolved entry point still needs a factory method for this alias.
+                    $this->definitions[$definitionId]->increaseReferenceCount($id, $definitions[$id]->isSingleton());
                 }
             }
 

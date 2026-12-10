@@ -18,6 +18,7 @@ REMOVED:
 FIXED:
 
 - Preserve constructor arguments, property overrides and scopes when resolving context-dependent definitions.
+- Generate the required factory method when a hint references an entry point resolved earlier in the build.
 
 ## 3.1.1 - 2024-08-03
 
