@@ -4,6 +4,10 @@ CHANGED:
 
 - Generated containers declare string IDs on `has()` and `get()` and return types on generated entry methods. Class and factory entries use their registered class or interface. Factories with a symbolic ID return `object`, and custom definitions can return `mixed`. Update subclasses of generated containers when recompiling (__BREAKING CHANGE__)
 
+FIXED:
+
+- Continue generating the preload file when PHPDoc contains a template name that cannot be resolved to a PHP class.
+
 ## 3.3.0 - 2026-12-10
 
 ADDED:

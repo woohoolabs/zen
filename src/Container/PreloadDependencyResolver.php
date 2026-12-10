@@ -27,7 +27,7 @@ final class PreloadDependencyResolver
 
     public function __construct(AbstractCompilerConfig $compilerConfig)
     {
-        $this->typeHintReader = new PhpDocReader();
+        $this->typeHintReader = new PhpDocReader(ignorePhpDocErrors: true);
 
         $this->preloads = $compilerConfig->getPreloadMap();
     }

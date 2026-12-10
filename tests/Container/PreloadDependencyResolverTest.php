@@ -20,6 +20,7 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorA;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorB;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorC;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Constructor\ConstructorD;
+use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\GenericPreload;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionConstructor;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionParameter;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Preload\IntersectionProperty;
@@ -42,6 +43,16 @@ use function dirname;
 
 class PreloadDependencyResolverTest extends TestCase
 {
+    public function testPreloadSkipsTemplateTypesAndResolvesOtherPhpDocDependencies(): void
+    {
+        $resolver = $this->createDependencyResolver([new ClassPreload(GenericPreload::class)]);
+        $preloads = $resolver->resolvePreloads();
+
+        self::assertArrayHasKey(GenericPreload::class, $preloads);
+        self::assertArrayHasKey(PreloadH::class, $preloads);
+        self::assertCount(2, $preloads);
+    }
+
     public function testResolvePreloadsWhenEmpty(): void
     {
         $dependencyResolver = $this->createDependencyResolver([]);
