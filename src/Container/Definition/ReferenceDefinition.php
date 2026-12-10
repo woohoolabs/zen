@@ -128,7 +128,7 @@ class ReferenceDefinition extends AbstractDefinition
         }
 
         if ($this->isSingletonCheckEliminable($parentId) === false) {
-            $code .= "\$this->singletonEntries['{$this->id}'] = ";
+            $code .= $compilation->singletonSlot($this->id) . " = ";
         }
 
         $definition = $compilation->getDefinition($this->referencedId);

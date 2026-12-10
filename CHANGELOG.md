@@ -3,6 +3,7 @@
 FIXED:
 
 - Remove symbolic links during definition cleanup without following them, and reject unsafe definition directories.
+- Restrict public lookups to configured entry points even after shared dependencies have been instantiated.
 
 ## 3.2.0 - 2026-12-10
 

@@ -11,6 +11,8 @@ abstract class AbstractCompiledContainer implements ContainerInterface
 {
     /** @var array<string, object> */
     protected array $singletonEntries = [];
+    /** @var array<string, object> */
+    protected array $publicSingletonEntries = [];
 
     /** @param array<string, mixed> $properties */
     protected function setClassProperties(object $object, array $properties): object

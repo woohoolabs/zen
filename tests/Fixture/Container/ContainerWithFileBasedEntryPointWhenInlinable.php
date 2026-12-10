@@ -26,8 +26,8 @@ class ContainerWithFileBasedEntryPointWhenInlinable extends AbstractCompiledCont
      */
     public function get($id): mixed
     {
-        return $this->singletonEntries[$id] ?? match ($id) {
-            'WoohooLabs\Zen\Tests\Double\StubSingletonDefinition' => require __DIR__ . '/Definitions/WoohooLabs__Zen__Tests__Double__StubSingletonDefinition.php',
+        return $this->publicSingletonEntries[$id] ?? match ($id) {
+            'WoohooLabs\Zen\Tests\Double\StubSingletonDefinition' => $this->singletonEntries['WoohooLabs\Zen\Tests\Double\StubSingletonDefinition'] ?? require __DIR__ . '/Definitions/WoohooLabs__Zen__Tests__Double__StubSingletonDefinition.php',
             default => throw new NotFoundException($id),
         };
     }

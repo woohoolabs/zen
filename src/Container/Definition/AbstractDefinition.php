@@ -6,7 +6,6 @@ namespace WoohooLabs\Zen\Container\Definition;
 
 use ReflectionClass;
 use ReflectionException;
-use WoohooLabs\Zen\Config\FileBasedDefinition\FileBasedDefinitionConfigInterface;
 use WoohooLabs\Zen\Container\DefinitionCompilation;
 
 use function array_key_exists;
@@ -107,7 +106,7 @@ abstract class AbstractDefinition implements DefinitionInterface
             return $this->compileInlinedEntry($definition, $compilation, $indentationLevelWhenInlined, $preloadedClasses);
         }
 
-        return $this->compileReferencedEntry($definition, $compilation->getFileBasedDefinitionConfig());
+        return $this->compileReferencedEntry($definition, $compilation);
     }
 
     /**
@@ -124,7 +123,7 @@ abstract class AbstractDefinition implements DefinitionInterface
         $code = "";
 
         if ($definition->isSingletonCheckEliminable($this->id) === false) {
-            $code .= "\$this->singletonEntries['$id'] ?? ";
+            $code .= $compilation->singletonSlot($id) . " ?? ";
         }
 
         $code .= $definition->compile($compilation, $this->id, $indentationLevelWhenInlined, true, $preloadedClasses);
@@ -134,7 +133,7 @@ abstract class AbstractDefinition implements DefinitionInterface
 
     private function compileReferencedEntry(
         DefinitionInterface $definition,
-        FileBasedDefinitionConfigInterface $fileBasedDefinitionConfig
+        DefinitionCompilation $compilation
     ): string {
         $id = $definition->getId($this->id);
         $hash = $definition->getHash($this->id);
@@ -143,19 +142,19 @@ abstract class AbstractDefinition implements DefinitionInterface
         if ($isFileBased) {
             $path = "__DIR__ . '/";
             if ($this->isFileBased($this->id) === false) {
-                $path .= $fileBasedDefinitionConfig->getRelativeDefinitionDirectory() . "/";
+                $path .= $compilation->getFileBasedDefinitionConfig()->getRelativeDefinitionDirectory() . "/";
             }
             $path .= "$hash.php'";
 
             if ($definition->isSingletonCheckEliminable($this->id) === false) {
-                return "\$this->singletonEntries['$id'] ?? require $path";
+                return $compilation->singletonSlot($id) . " ?? require $path";
             }
 
             return "require $path";
         }
 
         if ($definition->isSingletonCheckEliminable($this->id) === false) {
-            return "\$this->singletonEntries['$id'] ?? \$this->$hash()";
+            return $compilation->singletonSlot($id) . " ?? \$this->$hash()";
         }
 
         return "\$this->$hash()";

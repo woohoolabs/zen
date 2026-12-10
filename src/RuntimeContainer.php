@@ -45,6 +45,10 @@ class RuntimeContainer implements ContainerInterface
      */
     public function get(string $id): mixed
     {
+        if (!$this->dependencyResolver->hasEntryPoint($id)) {
+            throw new NotFoundException($id);
+        }
+
         return $this->instantiation->singletonEntries[$id] ?? ($this->instantiation->definitions[$id] ?? $this->resolve($id))->instantiate($this->instantiation, "");
     }
 

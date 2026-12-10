@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace WoohooLabs\Zen\Container;
 
 use WoohooLabs\Zen\Config\AbstractCompilerConfig;
+use WoohooLabs\Zen\Container\Definition\ClassDefinition;
 use WoohooLabs\Zen\Container\Definition\DefinitionInterface;
+use WoohooLabs\Zen\Container\Definition\ReferenceDefinition;
 
 use function array_key_exists;
 use function array_keys;
@@ -23,7 +25,20 @@ final class ContainerCompiler
     {
         $fileBasedDefinitionConfig = $compilerConfig->getFileBasedDefinitionConfig();
         $fileBasedDefinitionDirectory = $fileBasedDefinitionConfig->getRelativeDefinitionDirectory();
-        $definitionCompilation = new DefinitionCompilation($fileBasedDefinitionConfig, $definitions);
+        $entryPointIds = array_keys($compilerConfig->getEntryPointMap());
+        $publicSingletons = [];
+        foreach ($entryPointIds as $id) {
+            $definition = $definitions[$id] ?? null;
+            // Custom definitions can emit their own storage code in compile().
+            if (
+                $definition !== null
+                && ($definition::class === ClassDefinition::class || $definition::class === ReferenceDefinition::class)
+                && $definition->isSingleton()
+            ) {
+                $publicSingletons[$id] = true;
+            }
+        }
+        $definitionCompilation = new DefinitionCompilation($fileBasedDefinitionConfig, $definitions, $publicSingletons);
 
         $definitionFiles = [];
 
@@ -37,8 +52,6 @@ final class ContainerCompiler
         $container .= "use WoohooLabs\\Zen\\Exception\\NotFoundException;\n\n";
         $container .= "class " . $compilerConfig->getContainerClassName() . " extends AbstractCompiledContainer\n";
         $container .= "{\n";
-
-        $entryPointIds = array_keys($compilerConfig->getEntryPointMap());
 
         // ContainerInterface::has()
 
@@ -69,7 +82,7 @@ final class ContainerCompiler
         $container .= "     */\n";
         $container .= "    public function get(\$id): mixed\n";
         $container .= "    {\n";
-        $container .= "        return \$this->singletonEntries[\$id] ?? match (\$id) {\n";
+        $container .= "        return \$this->publicSingletonEntries[\$id] ?? match (\$id) {\n";
 
         foreach ($entryPointIds as $id) {
             if (array_key_exists($id, $definitions) === false) {
@@ -78,12 +91,17 @@ final class ContainerCompiler
 
             $definition = $definitions[$id];
 
+            $container .= "            '$id' => ";
+            if (!isset($publicSingletons[$id]) && $definition->isSingleton("")) {
+                $container .= "\$this->singletonEntries['$id'] ?? ";
+            }
+
             if ($definition->isDefinitionInlinable("")) {
                 if ($definition->isFileBased("")) {
                     $filename = $this->getHash($id) . ".php";
-                    $container .= "            '$id' => require __DIR__ . '/$fileBasedDefinitionDirectory/$filename',\n";
+                    $container .= "require __DIR__ . '/$fileBasedDefinitionDirectory/$filename',\n";
                 } else {
-                    $container .= "            '$id' => " . $definition->compile(
+                    $container .= $definition->compile(
                         $definitionCompilation,
                         "",
                         3,
@@ -94,7 +112,7 @@ final class ContainerCompiler
                 }
             } else {
                 $methodName = $this->getHash($id);
-                $container .= "            '$id' => \$this->$methodName(),\n";
+                $container .= "\$this->$methodName(),\n";
             }
         }
         $container .= "            default => throw new NotFoundException(\$id),\n";

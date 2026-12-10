@@ -25,7 +25,7 @@ class ContainerWithEntry extends AbstractCompiledContainer
      */
     public function get($id): mixed
     {
-        return $this->singletonEntries[$id] ?? match ($id) {
+        return $this->publicSingletonEntries[$id] ?? match ($id) {
             default => throw new NotFoundException($id),
         };
     }

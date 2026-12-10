@@ -19,6 +19,7 @@ use WoohooLabs\Zen\Config\Hint\DefinitionHintInterface;
 use WoohooLabs\Zen\Container\Builder\FileSystemContainerBuilder;
 use WoohooLabs\Zen\Container\ContainerDependencyResolver;
 use WoohooLabs\Zen\Exception\ContainerException;
+use WoohooLabs\Zen\Exception\NotFoundException;
 use WoohooLabs\Zen\RuntimeContainer;
 use WoohooLabs\Zen\Tests\Double\StubCompilerConfig;
 use WoohooLabs\Zen\Tests\Double\StubContainerConfig;
@@ -63,6 +64,23 @@ final class ContainerInjectionTest extends TestCase
             self::assertSame("default", $fallback->label);
             self::assertNotSame($fallback, $container->get(ClassE::class)->a);
         }
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testPrivateDependencyRemainsPrivateAfterInstantiation(bool $compiled): void
+    {
+        $config = new StubCompilerConfig(
+            [new StubContainerConfig([ClassD::class, ClassE::class], [InterfaceA::class => ClassA::class])],
+            __NAMESPACE__,
+            "PublicEntryContainer"
+        );
+        $container = $compiled ? $this->compile($config) : new RuntimeContainer($config);
+
+        self::assertSame($container->get(ClassD::class)->a, $container->get(ClassE::class)->a);
+        self::assertFalse($container->has(InterfaceA::class));
+        $this->expectException(NotFoundException::class);
+        $container->get(InterfaceA::class);
     }
 
     public function testHintCanReferenceAnEarlierEntryPoint(): void

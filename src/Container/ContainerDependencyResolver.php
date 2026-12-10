@@ -81,6 +81,11 @@ final class ContainerDependencyResolver
         return $this->definitions;
     }
 
+    public function hasEntryPoint(string $id): bool
+    {
+        return isset($this->entryPoints[$id]);
+    }
+
     /**
      * @return DefinitionInterface[]
      * @throws NotFoundException
@@ -89,7 +94,7 @@ final class ContainerDependencyResolver
     {
         $this->resetDefinitions();
 
-        if (array_key_exists($id, $this->entryPoints) === false) {
+        if (!$this->hasEntryPoint($id)) {
             throw new NotFoundException($id);
         }
 

@@ -238,7 +238,7 @@ class ClassDefinition extends AbstractDefinition
         }
 
         if ($this->isSingletonCheckEliminable($parentId) === false) {
-            $code .= "\$this->singletonEntries['{$this->id}'] = ";
+            $code .= $compilation->singletonSlot($this->id) . " = ";
         }
 
         if ($hasProperties) {
