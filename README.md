@@ -70,7 +70,9 @@ $ composer require woohoolabs/zen
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/zen --prefer-source`
 or clone the repository if you need them.
 
-Zen 3.2 requires PHP 8.1 or later. When upgrading, rebuild your compiled container and preload file.
+Zen 4 requires PHP 8.1 or later. When upgrading from Zen 3, rebuild your compiled container and preload file.
+If you extend the generated container, make sure your overrides accept string IDs for `get()` and `has()` and
+declare return types compatible with the generated entry methods.
 For PHP 8.0, use Zen 3.1. For PHP 7.4, use Zen 2.8.0, and for PHP 7.1, use Zen 2.7.2.
 
 ## Basic Usage
