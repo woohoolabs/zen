@@ -6,6 +6,7 @@ FIXED:
 - Restrict public lookups to configured entry points even after shared dependencies have been instantiated.
 - Pass an empty argument list for unconfigured variadic constructor parameters.
 - Let PHP evaluate omitted constructor defaults for each instance, including when a later argument is overridden.
+- Discover classes at an exact Composer PSR-4 prefix, including more specific mappings with their own directory.
 
 ## 3.2.0 - 2026-12-10
 

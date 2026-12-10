@@ -22,9 +22,16 @@ use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\InterfaceE;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\InterfaceF;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\InterfaceG;
 use WoohooLabs\Zen\Tests\Fixture\DependencyGraph\Wildcard\Subdir\ClassH;
+use WoohooLabs\Zen\Tests\RuntimeContainerTest;
 
 class Psr4NamespaceEntryPointTest extends TestCase
 {
+    public function testExactComposerPrefixUsesItsOwnDirectory(): void
+    {
+        $entryPoint = Psr4NamespaceEntryPoint::create("\\WoohooLabs\\Zen\\Tests\\", false);
+        self::assertContains(RuntimeContainerTest::class, $entryPoint->getClassNames());
+    }
+
     public function testGetClassNamesSkipsFilesWithoutMatchingClasses(): void
     {
         $entryPoint = Psr4NamespaceEntryPoint::create("WoohooLabs\\Zen\\Tests\\Fixture\\DependencyGraph\\EntryPoint");

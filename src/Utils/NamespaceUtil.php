@@ -9,10 +9,12 @@ use ReflectionException;
 use WoohooLabs\Zen\Exception\ContainerException;
 
 use function file_exists;
+use function is_dir;
 use function str_replace;
 use function strlen;
 use function substr;
 use function substr_compare;
+use function trim;
 
 use const DIRECTORY_SEPARATOR;
 
@@ -30,7 +32,8 @@ class NamespaceUtil
             $psr4Prefixes = require self::getPsr4AutoloaderPath();
         }
 
-        $namespacePrefix = self::getBestMatchingPsr4Prefix($psr4Prefixes, $namespace);
+        $namespace = trim($namespace, "\\");
+        $namespacePrefix = self::getBestMatchingPsr4Prefix($psr4Prefixes, $namespace . "\\");
         if ($namespacePrefix === "") {
             return [];
         }
@@ -42,12 +45,15 @@ class NamespaceUtil
         foreach ($prefixPaths as $prefixPath) {
             $postfixPath = str_replace("\\", DIRECTORY_SEPARATOR, $namespacePostfix);
             $path = $prefixPath . DIRECTORY_SEPARATOR . ($postfixPath !== "" ? $postfixPath . DIRECTORY_SEPARATOR : "");
+            if (!is_dir($path)) {
+                continue;
+            }
             $pathLength = strlen($path);
 
             foreach (FileSystemUtil::getPhpFilesInPath($path, $recursive) as $file) {
-                $fileName = str_replace(".php", "", substr($file, $pathLength));
+                $fileName = substr($file, $pathLength, -4);
                 $className = str_replace(DIRECTORY_SEPARATOR, "\\", $fileName);
-                $fqClassName = $namespacePrefix . $namespacePostfix . "\\" . $className;
+                $fqClassName = $namespace . "\\" . $className;
 
                 if ($onlyInstantiable) {
                     try {
