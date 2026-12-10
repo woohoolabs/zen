@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "de44d96e225d2d994f5be0fcbed782f7",
+    "content-hash": "0f0ea30dfe882deff500d65b0e6e7d4c",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -2659,5 +2659,5 @@
         "php": "^8.1.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
