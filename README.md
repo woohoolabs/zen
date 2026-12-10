@@ -70,7 +70,8 @@ $ composer require woohoolabs/zen
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/zen --prefer-source`
 or clone the repository if you need them.
 
-Zen 3.2 requires PHP 8.1 or later. For PHP 8.0, use Zen 3.1. For PHP 7.4, use Zen 2.8.0, and for PHP 7.1, use Zen 2.7.2.
+Zen 3.2 requires PHP 8.1 or later. When upgrading, rebuild your compiled container and preload file.
+For PHP 8.0, use Zen 3.1. For PHP 7.4, use Zen 2.8.0, and for PHP 7.1, use Zen 2.7.2.
 
 ## Basic Usage
 
@@ -185,7 +186,7 @@ setting the memory limit:
 Besides via the CLI, you can also build the Container via PHP itself:
 
 ```php
-$builder = new FileSystemContainerBuilder(new CompilerConfig(), "/var/www/src/Container/CompiledContainer.php");
+$builder = new FileSystemContainerBuilder(new CompilerConfig(), "/var/www/src/Container/Container.php", "");
 $builder->build();
 ```
 
@@ -232,7 +233,7 @@ class CompilerConfig extends AbstractCompilerConfig
 
 By providing the prior configuration to the build command, an `App\Container\Container` class will be
 generated and the compiler will resolve constructor dependencies via type hinting and PHPDoc comments as well as property
-dependencies marked by annotations.
+dependencies marked with `#[Inject]`.
 
 ### Configuring the container
 
@@ -248,13 +249,13 @@ class ContainerConfig extends AbstractContainerConfig
     {
         return [
             // Define all classes in a PSR-4 namespace as Entry Points
-            Psr4NamespaceEntryPoint::singleton('WoohooLabs\Zen\Examples\Controller'),
+            Psr4NamespaceEntryPoint::create('WoohooLabs\Zen\Examples\Controller'),
 
             // Define all classes in a directory as Entry Points
-            WildcardEntryPoint::singleton(__DIR__ . "/Controller"),
+            WildcardEntryPoint::create(__DIR__ . "/Controller"),
 
             // Define a class as Entry Point
-            ClassEntryPoint::singleton(UserController::class),
+            ClassEntryPoint::create(UserController::class),
         ];
     }
 
@@ -435,8 +436,8 @@ protected function getDefinitionHints(): array
     return [
         UserRepositoryInterface::class => DefinitionHint::singleton(MySqlUserRepository::class)
             ->setParameter("mysqlUser", "root")
-            ->setParameter("mysqlPassword", "root"),
-            ->setParameter("mysqlPort", 3306),
+            ->setParameter("mysqlPassword", "root")
+            ->setParameter("mysqlPort", 3306)
             ->setProperty("mysqlModes", ["ONLY_FULL_GROUP_BY", "STRICT_TRANS_TABLES", "NO_ZERO_IN_DATE"]),
     ];
 }
@@ -495,7 +496,7 @@ protected function getDefinitionHints(): array
                 [
                     ServiceA::class,
                 ]
-            ),
+            )
             ->setClassContext(
                 new DefinitionHint(PhpConsoleHandler::class),
                 [
@@ -554,7 +555,7 @@ This configuration indicates that we want to preload the following:
 - The `examples/Utils/UserUtil.php` file (dependency resolution isn't performed in case of files)
 
 By default, the PHP files in the preload file will be referenced absolutely. However, if you provide a base path for the
-`PreoadConfig` (either via its constructor, or via the `PreoadConfig::setRelativeBasePath()` method), file references will
+`PreloadConfig` (either via its constructor, or via the `PreloadConfig::setRelativeBasePath()` method), file references will
 become relative.
 
 In order to create the preload file, you have two possibilities:
@@ -564,7 +565,7 @@ In order to create the preload file, you have two possibilities:
 ./vendor/bin/zen --preload="/var/www/examples/preload.php" build /var/www/examples/Container.php "WoohooLabs\\Zen\\Examples\\CompilerConfig"
 ```
 
-This way, first the container is created as `/var/www/examples/Container.php`, then the preload file as `/var/www/examples/preload.php`.
+Zen generates `/var/www/examples/preload.php` first and uses the resulting class list when compiling `/var/www/examples/Container.php`.
 
 2. Build the preload file separately:
 ```bash
@@ -585,7 +586,7 @@ There are two ways of enabling this feature:
 ```php
 public function getFileBasedDefinitionConfig(): FileBasedDefinitionConfigInterface
 {
-    return FileBasedDefinitionConfig::enableGlobally("Definitions");
+    return FileBasedDefinitionConfig::enabledGlobally("Definitions");
 }
 ```
 
@@ -593,12 +594,14 @@ This way, all definitions will be in separate files. Note that the first paramet
 where the definitions are generated, relative to the container itself. This directory is automatically deleted and created
 during compilation, so be cautious with it.
 
-- Selectively: You can choose which Entry Points are to be separated into different files.
+- To store only selected entry points in separate files, return `FileBasedDefinitionConfig::disabledGlobally("Definitions")`
+  from `getFileBasedDefinitionConfig()` and mark those entry points with `fileBased()`.
+
 ```php
 protected function getEntryPoints(): array
 {
     return [
-        Psr4WildcardEntryPoint::create('Src\Controller')
+        Psr4NamespaceEntryPoint::create('Src\Controller')
             ->fileBased(),
 
         WildcardEntryPoint::create(__DIR__ . "/Controller")
@@ -643,7 +646,7 @@ Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recen
 
 ## Testing
 
-Run `composer install` to install the locked dependencies. On PHP 8.1–8.3, run `composer update` instead
+Run `composer install` to install the locked dependencies. On PHP 8.1 through 8.4.0, run `composer update` instead
 so Composer can select a compatible version of PHPUnit. Then run the test suite from the project folder.
 
 ``` bash
